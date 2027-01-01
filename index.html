@@ -1497,4 +1497,43 @@ document.querySelectorAll("div").forEach(el=>{
   el.style.display="none";
 });
 showTab("🏠 Dashboard");
+</script><div id="chartBox" style="background:#fff;border-radius:16px;padding:14px;margin-bottom:10px;color:#111">
+<div style="display:flex;justify-content:space-between">
+<b id="chartSym">Volatility 100 Index</b><b id="chartPrice">—</b>
+</div>
+<canvas id="liveChart" width="700" height="260" style="width:100%;height:150px"></canvas>
+</div>
+<script>
+proManual.insertBefore(chartBox,proDigits);
+</script><script>
+let prices=[],chartWs;
+function startChart(){
+ if(chartWs)chartWs.close();
+ prices=[];
+ chartSym.textContent=proMarket.options[proMarket.selectedIndex].text;
+ chartWs=new WebSocket("wss://ws.derivws.com/websockets/v3?app_id=1089");
+ chartWs.onopen=()=>chartWs.send(JSON.stringify({ticks:proMarket.value,subscribe:1}));
+ chartWs.onmessage=e=>{
+  let d=JSON.parse(e.data);
+  if(!d.tick)return;
+  chartPrice.textContent=d.tick.quote.toFixed(2);
+  prices.push(d.tick.quote);
+  if(prices.length>60)prices.shift();
+  let c=liveChart.getContext("2d");
+  c.clearRect(0,0,700,260);
+  let min=Math.min(...prices),max=Math.max(...prices),r=(max-min)||1;
+  c.beginPath();c.strokeStyle="#2563eb";c.lineWidth=4;
+  prices.forEach((p,i)=>{
+   let x=i/(59)*690+5,y=240-((p-min)/r)*220;
+   i?c.lineTo(x,y):c.moveTo(x,y);
+  });
+  c.stroke();
+  let lp=prices[prices.length-1];
+  c.fillStyle="#ef4444";
+  c.beginPath();c.arc((prices.length-1)/59*690+5,240-((lp-min)/r)*220,7,0,7);c.fill();
+ };
+}
+proMarket.addEventListener("change",startChart);
+startChart();
+showTab("🎯 Manual Trader");
 </script>
