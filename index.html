@@ -366,4 +366,11 @@ function loadDigits(){
  };
 }
 loadDigits();
+</script><script>
+function lastDigit(p){
+ let dec={"R_100":2,"R_75":4,"R_50":4,"R_25":3,"R_10":3}[sym.value]||2;
+ let s=Number(p).toFixed(dec).replace(".","");
+ return Number(s[s.length-1]);
+}
+loadDigits();
 </script>
