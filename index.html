@@ -1316,4 +1316,23 @@ setInterval(()=>{
  });
 },1000);
 showTab("🎯 Manual Trader");
+</script><script>
+// smaller circles
+proDigits.style.zoom=".68";
+proDigits.style.padding="6px 2px";
+proManual.prepend(proDigits);
+</script><script>
+setInterval(()=>{
+ document.querySelectorAll("body > div, body > section").forEach(el=>{
+  if(el.id=="topBar"||el.id=="accModal"||el.id=="tabBar"||el.id=="ticker")return;
+  let t=el.textContent;
+  if(t.includes("Logged in successfully")||t.includes("ACCOUNT SWITCH")){
+   let m=t.match(/demo\s+(DOT\w+)[\s\S]*?USD\s*([\d.]+)/i);
+   if(m)balTxt.textContent=Number(m[2]).toFixed(2)+" USD";
+   el.style.display="none";
+   el.dataset.tabs="HIDDEN";
+  }
+ });
+},500);
+showTab("🎯 Manual Trader");
 </script>
