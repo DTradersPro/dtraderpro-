@@ -2553,4 +2553,27 @@ balTxt.parentNode.onclick=e=>{
  },50);
 };
 showTab("🎯 Manual Trader");
+</script><script>
+switchAccount=function(kind){
+ let accs=JSON.parse(localStorage.getItem("deriv_accounts")||"[]");
+ let pick=accs.find(a=>a.account_type==kind);
+ if(!pick){alert("Account not found");return}
+ localStorage.setItem("deriv_selected",pick.account_id);
+ localStorage.setItem("deriv_selected_type",kind);
+ location.reload();
+};
+</script><script>
+let _send6=WebSocket.prototype.send;
+WebSocket.prototype.send=function(d){
+ try{
+  let m=JSON.parse(d);
+  let sel=localStorage.getItem("deriv_selected");
+  if(m.authorize&&sel){
+   m.account_id=sel;
+   d=JSON.stringify(m);
+  }
+ }catch(e){}
+ return _send6.call(this,d);
+};
+showTab("🎯 Manual Trader");
 </script>
