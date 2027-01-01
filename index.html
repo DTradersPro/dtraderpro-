@@ -1335,4 +1335,46 @@ setInterval(()=>{
  });
 },500);
 showTab("🎯 Manual Trader");
+</script><script>
+let currentTab="🏠 Dashboard";
+showTab=function(tab,btn){
+ currentTab=tab;
+ [...document.body.children].forEach(el=>{
+  if(!["DIV","HEADER","SECTION","FOOTER"].includes(el.tagName))return;
+  if(["topBar","tabBar","ticker","accModal","marketModal","typeModal"].includes(el.id))return;
+  if(getComputedStyle(el).position=="fixed")return;
+  let t=el.textContent;
+  let mine="🏠 Dashboard";
+  if(el.id=="proManual")mine="🎯 Manual Trader";
+  else if(t.includes("BOT BUILDER"))mine="🔧 Bot Builder";
+  else if(t.includes("SPEED BOT"))mine="⚡ Speed Bot";
+  else if(t.includes("BOT STORE"))mine="🛒 Bot Store";
+  else if(t.includes("HEDGING"))mine="🛡️ HedgingPro";
+  else if(t.includes("DIGIT ANALYSIS"))mine="📊 Analysis Tool";
+  else if(t.includes("AUTO BOT"))mine="⚙️ Auto Trades";
+  else if(t.includes("COPY TRADING"))mine="👥 Copy Trading";
+  else if(t.includes("RISK CALCULATOR"))mine="🛡️ Risk Calculator";
+  else if(t.includes("TUTORIALS"))mine="🎓 Tutorials";
+  else if(t.includes("TRADINGVIEW")||t.includes("LIVE CHART"))mine="📈 TradingView";
+  else if(t.includes("D-TRADER"))mine="💻 D-Trader";
+  else if(t.includes("VORTEX"))mine="🌀 Vortex Engine";
+  else if(t.includes("TRADE HISTORY")||t.includes("MY STATS"))mine="🧾 History";
+  if(tab=="🎁 Free Bots"&&mine=="🛒 Bot Store")mine=tab;
+  el.style.display=mine==tab?"":"none";
+ });
+ [...tabBar.children].forEach(b=>{
+  b.style.background=b.textContent==tab?"#22c55e":"#07182e";
+  b.style.color=b.textContent==tab?"#000":"#fff";
+ });
+ if(btn)btn.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"});
+ scrollTo({top:0});
+};
+</script><script>
+// keep enforcing + fix top balance from demo box
+setInterval(()=>{
+ let m=document.body.textContent.match(/demo\s+(DOT\w+)[\s\S]*?USD\s*([\d.]+)/i);
+ if(m&&balTxt.textContent.startsWith("0.00"))
+  balTxt.textContent=Number(m[2]).toFixed(2)+" USD";
+},1000);
+showTab("🎯 Manual Trader");
 </script>
