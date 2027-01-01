@@ -1444,4 +1444,25 @@ proStake.readOnly=true;proDur.style.pointerEvents="none";
 proStake.onclick=()=>{keyMode="amt";keyStr=proStake.value;keyModal.style.display="block";drawKey();};
 proDur.parentNode.onclick=e=>{if(e.target==proStake)return;keyMode="dur";keyStr=proDur.value;keyModal.style.display="block";drawKey();};
 showTab("🎯 Manual Trader");
+</script><div id="positions" style="background:#fff;border-radius:16px;padding:16px;margin-top:12px;color:#111">
+<div style="display:flex;text-align:center;font-size:17px">
+<div style="flex:1;padding:10px;border-bottom:3px solid #111;font-weight:bold">Recent positions</div>
+<div style="flex:1;padding:10px;color:#666">Closed</div>
+</div>
+<div id="posList" style="padding:12px 2px;line-height:1.7"></div>
+</div>
+<script>
+proManual.appendChild(positions);
+</script><script>
+function drawPositions(){
+ let h=JSON.parse(localStorage.getItem("history")||"[]").slice(-5).reverse();
+ posList.innerHTML=h.length?h.map(x=>`
+ <div style="display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:10px 0">
+ <span><b>${x.type}</b><br><small style="color:#666">${x.time} · Stake ${Number(x.amt).toFixed(2)}</small></span>
+ <b style="color:${x.profit>=0?"#16a34a":"#ef4444"}">${x.profit>=0?"+":""}${x.profit.toFixed(2)} USD</b>
+ </div>`).join(""):"<p style='text-align:center;color:#888'>No positions yet. Place a trade above.</p>";
+}
+drawPositions();
+setInterval(drawPositions,3000);
+showTab("🎯 Manual Trader");
 </script>
