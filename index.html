@@ -2043,4 +2043,33 @@ ws2.querySelectorAll("div").forEach(d=>{
  d.style.color="#fff";
 });
 showTab("🎯 Manual Trader");
+</script><script>
+setInterval(()=>{
+ document.querySelectorAll("div").forEach(el=>{
+  let t=el.textContent.trim();
+  if(el.children.length<3&&t.includes("DEMO ROT"))el.style.display="none";
+  if(el.children.length==0&&t=="I'm")el.style.display="none";
+  if(el.children.length<4&&t.startsWith("🇺🇸USD·"))el.style.display="none";
+ });
+ let grid=ws2.querySelector("div[style*='grid']");
+ if(grid)grid.remove();
+ ws2.style.paddingBottom="22px";
+},600);
+</script><div id="acc2" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500">
+<div style="background:#fff;color:#111;margin:110px 18px;border-radius:18px;padding:22px">
+<div onclick="acc2.style.display='none'" style="text-align:right;font-size:24px">✕</div>
+<h3 style="margin:0 0 14px">Accounts</h3>
+<div id="acc2Body" style="line-height:2"></div>
+</div></div>
+<script>
+balTxt.parentNode.onclick=e=>{
+ e.stopPropagation();
+ let demo=document.body.textContent.match(/demo\s+(DOT\w+)[\s\S]{0,80}?USD\s*([\d.]+)/i);
+ let real=document.body.textContent.match(/real\s+(ROT\w+)[\s\S]{0,80}?USD\s*([\d.]+)/i);
+ acc2Body.innerHTML=
+  (demo?`🟢 <b>Demo</b> · ${demo[1]}<br><b style="color:#16a34a;font-size:20px">${Number(demo[2]).toFixed(2)} USD</b><hr>`:"")+
+  (real?`🔴 <b>Real</b> · ${real[1]}<br><b>${Number(real[2]).toFixed(2)} USD</b>`:"");
+ acc2.style.display="block";
+};
+showTab("🏠 Dashboard");
 </script>
