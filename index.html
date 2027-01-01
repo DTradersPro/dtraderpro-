@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DTraderPro</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#0e0e0e;color:#fff;text-align:center}
+header{padding:20px;background:#151515;border-bottom:2px solid #ff444f}
+h1{margin:0} h1 span{color:#ff444f}
+main{padding:40px 20px}
+.card{max-width:420px;margin:auto;background:#1b1b1b;padding:28px;border-radius:16px}
+button{width:100%;padding:16px;border:0;border-radius:10px;background:#ff444f;color:#fff;font-size:18px;font-weight:bold;cursor:pointer}
+#account{margin-top:20px;color:#00c853;word-break:break-all}
+</style>
+</head>
+<body>
+<header><h1>DTrader<span>Pro</span></h1></header>
+<main>
+<div class="card">
+<h2>Trade with Deriv</h2>
+<p>Login securely with your Deriv account to continue.</p>
+<button onclick="login()">🔐 Login with Deriv</button>
+<div id="account"></div>
+</div>
+</main>
+<script>
+const APP_ID = "359BukYEa2tc3zeTLYCA1";
+function login(){
+  location.href = "https://oauth.deriv.com/oauth2/authorize?app_id=" + APP_ID + "&l=EN&brand=deriv";
+}
+const p = new URLSearchParams(location.search);
+if(p.get("acct1")){
+  document.getElementById("account").innerHTML =
+    "✅ Logged in<br>Account: " + p.get("acct1") + "<br>Currency: " + (p.get("cur1") || "");
+  localStorage.setItem("deriv_acct", p.get("acct1"));
+  localStorage.setItem("deriv_token", p.get("token1"));
+}
+</script>
+</body>
+</html>
