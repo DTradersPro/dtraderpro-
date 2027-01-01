@@ -658,4 +658,20 @@ function runBuilder(){
   if(h.textContent.includes("BOT STORE"))h.scrollIntoView({behavior:"smooth"});
  });
 }
-</script>
+</script><script>
+let oldRunBuilder=runBuilder;
+runBuilder=function(){
+ let t=buildType.value;
+ if(t=="DIGITDIFF")botMult.value=11;
+ if(t=="DIGITMATCH")botMult.value=1.2;
+ if(t=="DIGITEVEN"||t=="DIGITODD")botMult.value=2.1;
+ if(t=="DIGITOVER"||t=="DIGITUNDER")botMult.value=2.5;
+ if(t=="CALL"||t=="PUT")botMult.value=2.1;
+ oldRunBuilder();
+};
+</script><div style="padding:16px;background:#020617;text-align:center">
+<h3 style="color:#39ff14">⚡ SPEED BOT</h3>
+<p style="color:#cbd5e1">Fast Differs bot, recovery x11, TP/SL from Auto Bot</p>
+<button onclick="botMult.value=11;preset('DIGITDIFF',5);document.querySelectorAll('h3').forEach(h=>{if(h.textContent.includes('BOT STORE'))h.scrollIntoView({behavior:'smooth'})})" style="width:100%;padding:18px;border:0;border-radius:14px;background:#16a34a;color:#fff;font-weight:bold;font-size:18px">▶ START SPEED BOT</button>
+<p style="color:#facc15">Set TP 2 and SL 15 before starting. Demo only.</p>
+</div>
