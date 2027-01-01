@@ -2615,3 +2615,14 @@ switchAccount=function(kind){
 </script><script>
 showTab("🏠 Dashboard");
 </script>
+<script>
+let h=document.documentElement.innerHTML,out=[],p=0;
+while((p=h.indexOf("deriv_selected_type",p))>-1&&out.length<3){out.push(h.slice(p-120,p+160));p+=10}
+let d=document.createElement("div");
+d.style.cssText="position:fixed;inset:0;background:#000;color:#0f0;z-index:99999;overflow:auto;padding:15px;font-size:11px;white-space:pre-wrap";
+d.textContent=out.join("\n\n---\n\n");
+d.onclick=()=>d.remove();
+document.body.appendChild(d);
+</script><script>
+showTab("🏠 Dashboard");
+</script>
