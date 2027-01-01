@@ -2585,4 +2585,12 @@ let m=html.match(/app_id[=:]\s*"?(\d+)/);
 alert("links: "+links.join(" | ").slice(0,300)+"\napp_id: "+(m?m[1]:"not found"));
 </script><script>
 showTab("🏠 Dashboard");
+</script><script>
+let html2=document.documentElement.innerHTML;
+let i=html2.indexOf("oauth");
+alert("accType: "+localStorage.getItem("accType")+
+ "\ntoken length: "+(localStorage.getItem("deriv_token")||"").length+
+ "\noauth code: "+html2.slice(Math.max(0,i-60),i+180));
+</script><script>
+showTab("🏠 Dashboard");
 </script>
