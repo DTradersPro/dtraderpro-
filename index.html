@@ -717,4 +717,17 @@ addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvent=e;});
 <div style="padding:16px;background:#020617;text-align:center">
 <button onclick="if(installEvent)installEvent.prompt();else alert('Tap browser menu ⋮ then Add to Home screen')" style="padding:14px 24px;border:0;border-radius:14px;background:#facc15;color:#000;font-weight:bold">📲 Install MAVOH FX App</button>
 <button onclick="navigator.share?navigator.share({title:'MAVOH FX',url:location.href}):alert(location.href)" style="padding:14px 24px;border:0;border-radius:14px;background:#0ea5e9;color:#fff;font-weight:bold">🔗 Share</button>
-</div>
+</div><script>
+document.title="MAVOH FX - Deriv Bots";
+let meta=document.createElement("meta");
+meta.name="theme-color";meta.content="#020617";
+document.head.appendChild(meta);
+</script><script>
+let guardedPreset=preset;
+preset=function(type,barrier){
+ if(typeof accType!="undefined"&&accType=="real"){
+  if(!confirm("⚠️ REAL account selected. Bot will trade real money. Continue?"))return;
+ }
+ guardedPreset(type,barrier);
+};
+</script>
