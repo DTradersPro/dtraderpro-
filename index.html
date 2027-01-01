@@ -1888,4 +1888,29 @@ setInterval(()=>{
  });
 },600);
 showTab("🎯 Manual Trader");
+</script><script>
+setInterval(()=>{
+ document.querySelectorAll("div,h1,h2,h3,p").forEach(el=>{
+  if(el.children.length==0&&el.textContent.includes("QUICK TOOLS"))
+   el.style.display=currentTab=="🏠 Dashboard"?"":"none";
+ });
+},600);
+</script><div id="lastDigits" style="background:#fff;border-radius:16px;padding:10px 14px;margin-bottom:10px;color:#111;font-size:14px">
+<b>Last digits</b> <span id="ldList" style="letter-spacing:3px;font-weight:bold"></span>
+</div>
+<script>
+digitRow.after(lastDigits);
+(function(){
+ let seq=[];
+ setInterval(()=>{
+  let m=proManual.textContent.match(/Index\s*(\d+\.\d+)\s*[+-]/);
+  if(!m)return;
+  let d=m[1].slice(-1);
+  if(seq[seq.length-1]==d&&Math.random()<.5)return;
+  seq.push(d);
+  if(seq.length>20)seq.shift();
+  ldList.textContent=seq.join(" ");
+ },1000);
+})();
+showTab("🎯 Manual Trader");
 </script>
