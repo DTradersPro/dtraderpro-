@@ -692,14 +692,14 @@ function showStats(){
  stats.innerHTML=`Trades: <b>${h.length}</b><br>Wins: <b style="color:#39ff14">${wins}</b> / Losses: <b style="color:#ef4444">${h.length-wins}</b><br>Win rate: <b>${(wins/h.length*100).toFixed(1)}%</b><br>Total profit: <b style="color:${total>=0?"#39ff14":"#ef4444"}">${total>=0?"+":""}${total.toFixed(2)} USD</b>`;
 }
 showStats();
-</script><div style="position:fixed;bottom:0;left:0;right:0;background:#020617;border-top:1px solid #155e75;display:flex;z-index:99">
+</script><div style="position:sticky;bottom:0;left:0;right:0;background:#020617;border-top:1px solid #155e75;display:flex;z-index:99">
 <button onclick="scrollTo({top:0,behavior:'smooth'})" style="flex:1;padding:14px 0;background:none;border:0;color:#fff;font-size:12px">🏠<br>Home</button>
 <button onclick="goSec('MANUAL TRADER')" style="flex:1;padding:14px 0;background:none;border:0;color:#fff;font-size:12px">🎯<br>Manual</button>
 <button onclick="goSec('BOT STORE')" style="flex:1;padding:14px 0;background:none;border:0;color:#facc15;font-size:12px">🤖<br>Bots</button>
 <button onclick="goSec('DIGIT ANALYSIS')" style="flex:1;padding:14px 0;background:none;border:0;color:#fff;font-size:12px">📊<br>Digits</button>
 <button onclick="goSec('MY STATS')" style="flex:1;padding:14px 0;background:none;border:0;color:#fff;font-size:12px">🧾<br>Stats</button>
 </div>
-<div style="height:80px"></div>
+
 <script>
 function goSec(name){
  document.querySelectorAll("h3").forEach(h=>{
@@ -711,10 +711,10 @@ let installEvent;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvent=e;});
 </script>
 <div style="padding:16px;background:#020617;text-align:center">
-<button onclick="if(installEvent)installEvent.prompt();else alert('Tap browser menu ⋮ then Add to Home screen')" style="padding:14px 24px;border:0;border-radius:14px;background:#facc15;color:#000;font-weight:bold">📲 Install MAVOH FX App</button>
-<button onclick="navigator.share?navigator.share({title:'MAVOH FX',url:location.href}):alert(location.href)" style="padding:14px 24px;border:0;border-radius:14px;background:#0ea5e9;color:#fff;font-weight:bold">🔗 Share</button>
+<button onclick="if(installEvent)installEvent.prompt();else alert('Tap browser menu ⋮ then Add to Home screen')" style="padding:14px 24px;border:0;border-radius:14px;background:#facc15;color:#000;font-weight:bold">📲 Install DTraderPro App</button>
+<button onclick="navigator.share?navigator.share({title:'DTraderPro',url:location.href}):alert(location.href)" style="padding:14px 24px;border:0;border-radius:14px;background:#0ea5e9;color:#fff;font-weight:bold">🔗 Share</button>
 </div><script>
-document.title="MAVOH FX - Deriv Bots";
+document.title="DTraderPro - Deriv Bots";
 let meta=document.createElement("meta");
 meta.name="theme-color";meta.content="#020617";
 document.head.appendChild(meta);
