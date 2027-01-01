@@ -595,4 +595,40 @@ function vortex(){
   vortexOut.innerHTML=`Even ${even}% / Odd ${100-even}%<br>Signal: <b style="color:#39ff14">${even>=50?"EVEN":"ODD"}</b><br>Over5 ${over}% / Under5 ${100-over}%<br>Signal: <b style="color:#39ff14">${over>=50?"OVER 5":"UNDER 5"}</b>`;
  };
 }
+</script><div style="padding:16px;background:#020617;text-align:center">
+<h3 style="color:#22d3ee">👥 COPY TRADING</h3>
+<div style="border:1px solid #0891b2;border-radius:18px;padding:18px;background:#07182e">
+<b>🌀 Vortex Master</b><br>
+<span style="color:#94a3b8">Copies Even/Odd signal automatically</span><br><br>
+<button onclick="copyVortex()" style="width:100%;padding:16px;border:0;border-radius:14px;background:#0891b2;color:#fff;font-weight:bold;font-size:17px">▶ COPY VORTEX (1 TRADE)</button>
+<div id="copyOut" style="padding:14px;line-height:1.8"></div>
+</div></div>
+<script>
+function copyVortex(){
+ copyOut.textContent="Getting master signal...";
+ let ws=new WebSocket("wss://api.derivws.com/trading/v1/options/ws/public");
+ ws.onopen=()=>ws.send(JSON.stringify({ticks_history:sym.value,count:100,end:"latest",style:"ticks"}));
+ ws.onmessage=async e=>{let m=JSON.parse(e.data);ws.close();
+  let ds=m.history.prices.map(lastDigit);
+  let even=ds.filter(d=>d%2==0).length;
+  let type=even>=50?"DIGITEVEN":"DIGITODD";
+  copyOut.innerHTML=`Master signal: <b>${type}</b> (${even}% even)<br>Placing stake ${stake.value}...`;
+  try{let p=await placeTrade(type,Number(stake.value),1);
+   copyOut.innerHTML+=`<br><b style="color:${p>=0?"#39ff14":"#ef4444"}">${p>=0?"+":""}${p.toFixed(2)}</b>`;
+   loadAccounts();
+  }catch(err){copyOut.innerHTML+="<br>Error: "+err;}
+ };
+}
+</script><script>
+sym.onchange=()=>{
+ if(typeof startTicks=="function")startTicks();
+ if(typeof loadDigits=="function")loadDigits();
+ if(typeof loadChart=="function")loadChart();
+ if(typeof drawChart=="function")drawChart();
+};
 </script>
+<footer style="padding:28px;text-align:center;color:#64748b;background:#020617">
+<b style="color:#facc15">MAVOH FX</b><br>
+Trade responsibly. Bots do not guarantee profit.<br>
+Demo first, always set stop loss.
+</footer>
