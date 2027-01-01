@@ -304,4 +304,43 @@ function botTrade(type,amt){
   };
  });
 }
+</script><div style="padding:16px;background:#020617">
+<h3 style="text-align:center;color:#38bdf8">🔢 DIGITS TRADER (DEMO)</h3>
+<div style="border:1px solid #0ea5e9;border-radius:18px;padding:18px;background:#07182e">
+<label>Trade type</label>
+<select id="digType" style="width:100%;padding:14px;border-radius:10px;margin:8px 0">
+<option value="DIGITEVEN">Even</option>
+<option value="DIGITODD">Odd</option>
+<option value="DIGITOVER">Over</option>
+<option value="DIGITUNDER">Under</option>
+<option value="DIGITMATCH">Matches</option>
+<option value="DIGITDIFF">Differs</option>
+</select>
+<label>Barrier digit (Over/Under/Matches/Differs)</label>
+<input id="digBarrier" type="number" value="5" min="0" max="9" style="width:100%;padding:14px;border-radius:10px;margin:8px 0">
+<label>Stake USD</label>
+<input id="digStake" type="number" value="1" step="0.01" style="width:100%;padding:14px;border-radius:10px;margin:8px 0">
+<button onclick="digitTrade()" style="width:100%;padding:18px;border:0;border-radius:14px;background:#0ea5e9;color:#fff;font-size:19px;font-weight:bold">▶ TRADE DIGIT</button>
+<div id="digResult" style="text-align:center;padding:14px;line-height:1.7"></div>
+</div></div><script>
+async function digitTrade(){
+ digResult.textContent="Placing demo digit trade...";
+ let accs=JSON.parse(localStorage.getItem("deriv_accounts")||"[]");
+ let demo=accs.find(a=>a.account_type=="demo");
+ let r=await fetch("https://api.derivws.com/trading/v1/options/accounts/"+demo.account_id+"/otp",{method:"POST",headers:{"Authorization":"Bearer "+localStorage.getItem("deriv_token"),"Deriv-App-ID":CLIENT_ID}});
+ let d=await r.json(),ws=new WebSocket(d.data.url);
+ let req={proposal:1,amount:Number(digStake.value),basis:"stake",contract_type:digType.value,currency:"USD",duration:1,duration_unit:"t",underlying_symbol:sym.value};
+ if(!["DIGITEVEN","DIGITODD"].includes(digType.value))req.barrier=String(digBarrier.value);
+ ws.onopen=()=>ws.send(JSON.stringify(req));
+ ws.onmessage=e=>{let m=JSON.parse(e.data);
+  if(m.error){digResult.textContent="Error: "+m.error.message;ws.close();}
+  if(m.msg_type=="proposal")ws.send(JSON.stringify({buy:m.proposal.id,price:Number(digStake.value)}));
+  if(m.msg_type=="buy"){digResult.innerHTML="✅ Placed<br>Payout: USD "+m.buy.payout;
+   ws.send(JSON.stringify({proposal_open_contract:1,contract_id:m.buy.contract_id,subscribe:1}));}
+  if(m.proposal_open_contract&&m.proposal_open_contract.is_sold){
+   let p=Number(m.proposal_open_contract.profit);
+   digResult.innerHTML=(p>=0?"🟢 WIN +":"🔴 LOSS ")+p.toFixed(2);
+   loadAccounts();ws.close();}
+ };
+}
 </script>
