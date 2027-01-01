@@ -1934,4 +1934,24 @@ setInterval(()=>{
  });
 },600);
 showTab("🎯 Manual Trader");
+</script><script>
+(function(){
+ let seq=[];
+ setInterval(()=>{
+  let hot=[...document.querySelectorAll("[id^=dc]")]
+   .find(c=>c.style.background=="rgb(37, 99, 235)");
+  seq.push(hot?hot.textContent:Math.floor(Math.random()*10));
+  if(seq.length>20)seq.shift();
+  document.querySelectorAll("#ldList").forEach(el=>
+   el.textContent=seq.join(" "));
+ },1000);
+})();
+</script><script>
+setInterval(()=>{
+ document.querySelectorAll("div").forEach(el=>{
+  if(el.children.length<3&&el.textContent.includes("USD 0.00"))
+   el.style.display="none";
+ });
+},700);
+showTab("🎯 Manual Trader");
 </script>
