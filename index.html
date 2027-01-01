@@ -1166,4 +1166,15 @@ proTrade=async function(side){
  btnA.disabled=btnB.disabled=false;
  btnA.style.opacity=btnB.style.opacity=1;
 };
-</script>
+</script><script>
+// final: open on Dashboard for visitors
+showTab("🏠 Dashboard");
+// SEO for sharing
+let desc=document.createElement("meta");
+desc.name="description";
+desc.content="DTraderPro - Deriv bots, bot builder, analysis tools, copy trading and manual trader for the community.";
+document.head.appendChild(desc);
+let og=document.createElement("meta");
+og.setAttribute("property","og:title");og.content="DTraderPro";
+document.head.appendChild(og);
+</script><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%230f172a'/><text x='50' y='66' font-size='42' font-weight='bold' fill='%23facc15' text-anchor='middle'>DT</text></svg>">
