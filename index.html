@@ -222,4 +222,25 @@ async function startBot(){
  }
  botRunning=false;botLog.innerHTML+="<br>⏹ Bot stopped";
 }
+</script><script>
+function botTrade(type,amt){
+ return new Promise(async(resolve,reject)=>{
+  let accs=JSON.parse(localStorage.getItem("deriv_accounts")||"[]");
+  let demo=accs.find(a=>a.account_type=="demo");
+  let r=await fetch("https://api.derivws.com/trading/v1/options/accounts/"+demo.account_id+"/otp",{method:"POST",headers:{"Authorization":"Bearer "+localStorage.getItem("deriv_token"),"Deriv-App-ID":CLIENT_ID}});
+  let d=await r.json(),ws=new WebSocket(d.data.url);
+  ws.onopen=()=>ws.send(JSON.stringify({proposal:1,amount:amt,basis:"stake",contract_type:type,currency:"USD",duration:Number(dur.value),duration_unit:"t",underlying_symbol:sym.value}));
+  ws.onmessage=e=>{let m=JSON.parse(e.data);
+   if(m.error){botLog.innerHTML+="<br>Err: "+m.error.message;ws.close();reject(m.error.message);}
+   if(m.msg_type=="proposal")ws.send(JSON.stringify({buy:m.proposal.id,price:amt}));
+   if(m.msg_type=="buy"){botLog.innerHTML+=" bought "+m.buy.contract_id;
+    ws.send(JSON.stringify({proposal_open_contract:1,contract_id:m.buy.contract_id,subscribe:1}));}
+   if(m.proposal_open_contract){
+    let c=m.proposal_open_contract;
+    botLog.innerHTML+="<br>status="+c.status+" sold="+c.is_sold+" profit="+c.profit;
+    if(c.is_sold||c.status=="sold"||c.status=="won"||c.status=="lost"){ws.close();resolve(Number(c.profit||0));}
+   }
+  };
+ });
+}
 </script>
