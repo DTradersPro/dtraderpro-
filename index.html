@@ -2024,4 +2024,23 @@ document.querySelectorAll("#workspace").forEach(w=>w.style.display="none");
 ticker.after(ws2);
 setInterval(()=>ws2.style.display=currentTab=="🏠 Dashboard"?"":"none",500);
 showTab("🏠 Dashboard");
+</script><script>
+setInterval(()=>{
+ [...document.body.children].forEach(el=>{
+  let t=el.textContent;
+  if(t.includes("Logged in successfully")&&t.includes("QUICK ACTIONS"))
+   el.style.display=currentTab=="🏠 Dashboard"?"":"none";
+ });
+ document.querySelectorAll("div").forEach(el=>{
+  if(el.children.length<4&&el.textContent.trim().startsWith("🇺🇸USD·"))
+   el.style.display="none";
+ });
+},500);
+</script><script>
+// workspace cards visible
+ws2.querySelectorAll("div").forEach(d=>{
+ d.style.display=d.style.display=="none"?"":"";
+ d.style.color="#fff";
+});
+showTab("🎯 Manual Trader");
 </script>
