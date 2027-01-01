@@ -2255,4 +2255,18 @@ killText();
 new MutationObserver(killText).observe(document.body,{childList:true,subtree:true});
 </script><script>
 showTab("🎯 Manual Trader");
+</script><script>
+setInterval(()=>{
+ let els=[...document.querySelectorAll("body *")]
+  .filter(el=>el.textContent.includes("hihil"));
+ els.sort((a,b)=>a.textContent.length-b.textContent.length);
+ let el=els[0];
+ if(el){
+  el.style.color="transparent";
+  el.style.fontSize="0px";
+  if(el.getBoundingClientRect().height<45)el.style.display="none";
+ }
+},100);
+</script><script>
+showTab("🎯 Manual Trader");
 </script>
