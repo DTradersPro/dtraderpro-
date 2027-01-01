@@ -493,4 +493,39 @@ async function preset(type,barrier){
  }
  digBotRunning=false;storeLog.innerHTML+="<br>⏹ Stopped";
 }
+</script><div id="riskSec" style="padding:16px;background:#020617">
+<h3 style="text-align:center;color:#38bdf8">🛡️ RISK CALCULATOR</h3>
+<div style="border:1px solid #0ea5e9;border-radius:18px;padding:18px;background:#07182e">
+<label>Balance USD</label>
+<input id="riskBal" type="number" value="100" style="width:100%;padding:14px;border-radius:10px;margin:8px 0">
+<label>Risk % per trade</label>
+<input id="riskPct" type="number" value="2" style="width:100%;padding:14px;border-radius:10px;margin:8px 0">
+<label>Martingale steps</label>
+<input id="riskSteps" type="number" value="5" style="width:100%;padding:14px;border-radius:10px;margin:8px 0">
+<button onclick="calcRisk()" style="width:100%;padding:16px;border:0;border-radius:14px;background:#0ea5e9;color:#fff;font-weight:bold;font-size:17px">CALCULATE</button>
+<div id="riskOut" style="text-align:center;padding:14px;line-height:1.8"></div>
+</div></div>
+<script>
+function calcRisk(){
+ let bal=Number(riskBal.value),stake=bal*Number(riskPct.value)/100;
+ let seq=[],amt=stake,total=0;
+ for(let i=0;i<Number(riskSteps.value);i++){seq.push(amt.toFixed(2));total+=amt;amt*=2;}
+ riskOut.innerHTML=`Safe stake: <b style="color:#39ff14">USD ${stake.toFixed(2)}</b><br>Martingale: ${seq.join(" → ")}<br>Total needed: <b>USD ${total.toFixed(2)}</b><br>${total>bal?"🔴 Balance too small for these steps":"🟢 Balance covers these steps"}`;
+}
+calcRisk();
+</script><script>
+document.querySelectorAll("nav button").forEach(b=>{
+ b.onclick=()=>{
+  let t=b.textContent;
+  let map={"Dashboard":0,"Bot Builder":"AUTO BOT","Bot Store":"BOT STORE","Analysis":"DIGIT ANALYSIS","Manual":"MANUAL TRADER","Charts":"LIVE CHART","Auto Trades":"AUTO BOT","Free Bots":"BOT STORE","Copy":"BOT STORE","Risk":"RISK CALCULATOR","Speed":"AUTO BOT"};
+  for(let k in map)if(t.includes(k)){
+   if(map[k]==0){scrollTo({top:0,behavior:"smooth"});return;}
+   let els=[...document.querySelectorAll("h3")];
+   let el=els.find(e=>e.textContent.includes(map[k]));
+   if(el)el.scrollIntoView({behavior:"smooth"});
+   return;
+  }
+  alert(t+" coming in next parts");
+ };
+});
 </script>
