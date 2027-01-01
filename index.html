@@ -165,4 +165,61 @@ async function trade(type){
   };
  }catch(e){result.textContent="Error: "+e.message;}
 }
+</script><div style="padding:16px;background:#020617">
+<h3 style="text-align:center;color:#facc15">🤖 AUTO BOT (DEMO)</h3>
+<div style="border:1px solid #eab308;border-radius:18px;padding:18px;background:#07182e">
+<label>Direction</label>
+<select id="botType" style="width:100%;padding:14px;border-radius:10px;margin:8px 0">
+<option value="CALL">▲ Rise</option><option value="PUT">▼ Fall</option>
+</select>
+<label>First stake USD</label>
+<input id="botStake" type="number" value="1" step="0.01" style="width:100%;padding:14px;border-radius:10px;margin:8px 0">
+<label>Martingale x after loss</label>
+<input id="botMult" type="number" value="2" step="0.1" style="width:100%;padding:14px;border-radius:10px;margin:8px 0">
+</div></div><div style="padding:0 16px;background:#020617">
+<div style="border:1px solid #eab308;border-radius:18px;padding:18px;background:#07182e">
+<label>Take profit USD</label>
+<input id="botTP" type="number" value="5" style="width:100%;padding:14px;border-radius:10px;margin:8px 0">
+<label>Stop loss USD</label>
+<input id="botSL" type="number" value="10" style="width:100%;padding:14px;border-radius:10px;margin:8px 0">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px">
+<button onclick="startBot()" style="padding:18px;border:0;border-radius:14px;background:#22c55e;color:#fff;font-size:18px;font-weight:bold">▶ START</button>
+<button onclick="botRunning=false;botLog.innerHTML+='<br>⏹ Stopping...'" style="padding:18px;border:0;border-radius:14px;background:#ef4444;color:#fff;font-size:18px;font-weight:bold">⏹ STOP</button>
+</div>
+<div id="botLog" style="padding:14px;text-align:center;line-height:1.7"></div>
+</div></div><script>
+let botRunning=false;
+function botTrade(type,amt){
+ return new Promise(async(resolve,reject)=>{
+  let accs=JSON.parse(localStorage.getItem("deriv_accounts")||"[]");
+  let demo=accs.find(a=>a.account_type=="demo");
+  let r=await fetch("https://api.derivws.com/trading/v1/options/accounts/"+demo.account_id+"/otp",{method:"POST",headers:{"Authorization":"Bearer "+localStorage.getItem("deriv_token"),"Deriv-App-ID":CLIENT_ID}});
+  let d=await r.json(),ws=new WebSocket(d.data.url);
+  ws.onopen=()=>ws.send(JSON.stringify({proposal:1,amount:amt,basis:"stake",contract_type:type,currency:"USD",duration:Number(dur.value),duration_unit:"t",underlying_symbol:sym.value}));
+  ws.onmessage=e=>{let m=JSON.parse(e.data);
+   if(m.error){ws.close();reject(m.error.message);}
+   if(m.msg_type=="proposal")ws.send(JSON.stringify({buy:m.proposal.id,price:amt}));
+   if(m.msg_type=="buy")ws.send(JSON.stringify({proposal_open_contract:1,contract_id:m.buy.contract_id,subscribe:1}));
+   if(m.msg_type=="proposal_open_contract"&&m.proposal_open_contract.is_sold){ws.close();resolve(Number(m.proposal_open_contract.profit));}
+  };
+ });
+}
+async function startBot(){
+ if(botRunning)return;botRunning=true;
+ let stake0=Number(botStake.value),amt=stake0,total=0,n=0;
+ botLog.innerHTML="🤖 Bot started on DEMO";
+ while(botRunning){
+  n++;botLog.innerHTML+=`<br>#${n} Stake ${amt.toFixed(2)}...`;
+  try{
+   let p=await botTrade(botType.value,amt);total+=p;
+   botLog.innerHTML+=p>=0?` 🟢 +${p.toFixed(2)}`:` 🔴 ${p.toFixed(2)}`;
+   botLog.innerHTML+=`<br>Total: <b>${total.toFixed(2)}</b>`;
+   loadAccounts();
+   if(total>=Number(botTP.value)){botLog.innerHTML+="<br>🎯 Take profit hit";break;}
+   if(total<=-Number(botSL.value)){botLog.innerHTML+="<br>🛑 Stop loss hit";break;}
+   amt=p>=0?stake0:+(amt*Number(botMult.value)).toFixed(2);
+  }catch(e){botLog.innerHTML+="<br>Error: "+e;break;}
+ }
+ botRunning=false;botLog.innerHTML+="<br>⏹ Bot stopped";
+}
 </script>
