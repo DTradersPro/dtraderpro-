@@ -407,4 +407,59 @@ function loadChart(){
  };
 }
 loadChart();
+</script><div style="padding:16px;background:#020617;text-align:center">
+<h3 style="color:#facc15">💰 ACCOUNT SWITCH</h3>
+<button id="demoBtn" onclick="setAcc('demo')" style="padding:16px 28px;border:0;border-radius:14px;background:#22c55e;color:#fff;font-weight:bold;font-size:17px">DEMO</button>
+<button id="realBtn" onclick="setAcc('real')" style="padding:16px 28px;border:0;border-radius:14px;background:#334155;color:#fff;font-weight:bold;font-size:17px">REAL</button>
+<div id="accMode" style="padding:12px;color:#39ff14;font-weight:bold">Trading on: DEMO</div>
+</div>
+<script>
+let accType=localStorage.getItem("accType")||"demo";
+function setAcc(t){
+ if(t=="real"&&!confirm("⚠️ REAL money trading. Are you sure?"))return;
+ accType=t;localStorage.setItem("accType",t);
+ accMode.textContent="Trading on: "+t.toUpperCase();
+ accMode.style.color=t=="real"?"#ef4444":"#39ff14";
+ demoBtn.style.background=t=="demo"?"#22c55e":"#334155";
+ realBtn.style.background=t=="real"?"#ef4444":"#334155";
+}
+setAcc(accType=="real"?"demo":accType);
+</script><script>
+function myAccount(){
+ let accs=JSON.parse(localStorage.getItem("deriv_accounts")||"[]");
+ return accs.find(a=>a.account_type==accType);
+}
+function placeTrade(type,amt,duration,barrier){
+ return new Promise(async(resolve,reject)=>{
+  let acc=myAccount();if(!acc){reject("Login first");return;}
+  let r=await fetch("https://api.derivws.com/trading/v1/options/accounts/"+acc.account_id+"/otp",{method:"POST",headers:{"Authorization":"Bearer "+localStorage.getItem("deriv_token"),"Deriv-App-ID":CLIENT_ID}});
+  let d=await r.json();
+  if(!d.data||!d.data.url){reject(JSON.stringify(d));return;}
+  let ws=new WebSocket(d.data.url);
+  let req={proposal:1,amount:amt,basis:"stake",contract_type:type,currency:"USD",duration:duration,duration_unit:"t",underlying_symbol:sym.value};
+  if(barrier!==undefined)req.barrier=String(barrier);
+  ws.onopen=()=>ws.send(JSON.stringify(req));
+  ws.onmessage=e=>{let m=JSON.parse(e.data);
+   if(m.error){ws.close();reject(m.error.message);}
+   if(m.msg_type=="proposal")ws.send(JSON.stringify({buy:m.proposal.id,price:amt}));
+   if(m.msg_type=="buy")ws.send(JSON.stringify({proposal_open_contract:1,contract_id:m.buy.contract_id,subscribe:1}));
+   if(m.proposal_open_contract&&m.proposal_open_contract.is_sold){ws.close();resolve(Number(m.proposal_open_contract.profit));}
+  };
+ });
+}
+</script><script>
+async function trade(type){
+ result.textContent="Placing "+accType+" trade...";
+ try{let p=await placeTrade(type,Number(stake.value),Number(dur.value));
+  result.innerHTML=(p>=0?"🟢 WIN +":"🔴 LOSS ")+p.toFixed(2);loadAccounts();
+ }catch(e){result.textContent="Error: "+e;}
+}
+async function digitTrade(){
+ digResult.textContent="Placing "+accType+" digit trade...";
+ let b=["DIGITEVEN","DIGITODD"].includes(digType.value)?undefined:digBarrier.value;
+ try{let p=await placeTrade(digType.value,Number(digStake.value),1,b);
+  digResult.innerHTML=(p>=0?"🟢 WIN +":"🔴 LOSS ")+p.toFixed(2);loadAccounts();
+ }catch(e){digResult.textContent="Error: "+e;}
+}
+function botTrade(type,amt){return placeTrade(type,amt,Number(dur.value));}
 </script>
