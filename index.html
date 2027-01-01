@@ -2486,4 +2486,40 @@ WebSocket.prototype.send=function(d){
  return _send5.call(this,d);
 };
 showTab("🎯 Manual Trader");
+</script><script>
+if(window.digitStats)digitStats.style.display="none";
+let curDigit=null;
+moveCursor=function(d){curDigit=d;applyDigitStyles()};
+function applyDigitStyles(){
+ let items=[];
+ document.querySelectorAll("div,span").forEach(el=>{
+  let m=el.textContent.trim().match(/^([0-9])\s*([\d.]+)%$/);
+  if(m&&el.getBoundingClientRect().width<90)
+   items.push({el,d:m[1],p:parseFloat(m[2])});
+ });
+ if(items.length<10)return;
+ let sorted=[...items].sort((a,b)=>b.p-a.p);
+ let most=sorted[0].d,least=sorted[sorted.length-1].d;
+ items.forEach(x=>{
+  x.el.style.transform="none";
+  x.el.style.borderRadius="50%";
+  x.el.style.transition="all .3s";
+  if(x.d==curDigit){
+   x.el.style.background="#123a5f";x.el.style.color="#fff";
+   x.el.style.boxShadow="0 0 0 3px #123a5f";
+  }else if(x.d==most){
+   x.el.style.background="#fff";x.el.style.color="#111";
+   x.el.style.boxShadow="0 0 0 4px #0d9488";
+  }else if(x.d==least){
+   x.el.style.background="#fff";x.el.style.color="#111";
+   x.el.style.boxShadow="0 0 0 4px #ef4444";
+  }else{
+   x.el.style.background="#fff";x.el.style.color="#111";
+   x.el.style.boxShadow="0 0 0 3px #e2e8f0";
+  }
+ });
+}
+setInterval(applyDigitStyles,800);
+</script><script>
+showTab("🎯 Manual Trader");
 </script>
