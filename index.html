@@ -1485,4 +1485,16 @@ let dash=document.querySelector("[data-tabs='🏠 Dashboard']")||quickActions;
 dash.parentNode.insertBefore(workspace,dash);
 workspace.dataset.tabs="🏠 Dashboard";
 showTab("🏠 Dashboard");
+</script><script>
+workspace.innerHTML=workspace.innerHTML.replace("Mavoh FX.","DTraderPro.");
+let good=[...document.querySelectorAll("div")].find(el=>
+ el.children.length<5&&el.textContent.includes("Good evening"));
+if(good)good.parentNode.insertBefore(workspace,good);
+</script><script>
+// remove wrong DEMO ROT 0.00 box, balance already in top bar
+document.querySelectorAll("div").forEach(el=>{
+ if(el.children.length<3&&el.textContent.includes("DEMO ROT"))
+  el.style.display="none";
+});
+showTab("🏠 Dashboard");
 </script>
