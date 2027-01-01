@@ -1,4 +1,4 @@
-hiI'm<!DOCTYPE html>
+hihiI'm<!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -2158,4 +2158,21 @@ document.body.style.display="";
  bad.forEach(n=>n.remove());
 })();
 showTab("🎯 Manual Trader");
+</script><script>
+let card=acc2.firstElementChild;
+card.style.cssText="background:#fff;color:#111;margin:110px auto;width:88%;box-sizing:border-box;border-radius:18px;padding:22px";
+setInterval(()=>{
+ document.querySelectorAll("div,span,p").forEach(el=>{
+  if(el.children.length==0&&el.textContent.includes("hil'm"))
+   el.style.display="none";
+ });
+ // second nav row: only highlight on its own tab
+ document.querySelectorAll("button,div").forEach(el=>{
+  let t=el.textContent.trim();
+  if(["🏠 Dashboard","🤖 Bot Builder","🛒 Bot Store"].includes(t))
+   el.style.background=t==currentTab?"#22c55e":"#fff";
+ });
+},600);
+</script><script>
+showTab("🏠 Dashboard");
 </script>
