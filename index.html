@@ -1968,4 +1968,28 @@ setInterval(()=>{
  if(b)document.querySelectorAll("#balTxt").forEach(el=>
   el.textContent=Number(b).toFixed(2)+" USD");
 },700);
+</script><script>
+function fillDemo(){
+ let m=document.body.textContent.match(/demo\s+(DOT\w+)[\s\S]{0,80}?USD\s*([\d.]+)/i);
+ if(!m)return;
+ document.querySelectorAll("div").forEach(el=>{
+  if(el.children.length==0&&el.textContent.trim()=="No account found"){
+   el.innerHTML=`🇺🇸 <b>USD</b> · ${m[1]}<br><b style="color:#16a34a">${Number(m[2]).toFixed(2)} USD</b>`;
+   el.style.lineHeight="1.7";
+  }
+ });
+}
+setInterval(fillDemo,800);
+</script><script>
+// workspace right under ticker, above Logged in section
+let ws2=document.querySelector("#workspace");
+let lg=[...document.querySelectorAll("div")].find(el=>
+ el.children.length<3&&el.textContent.includes("Logged in successfully"));
+if(ws2&&lg){
+ let sec=lg;
+ while(sec.parentNode&&sec.parentNode!=document.body)sec=sec.parentNode;
+ document.body.insertBefore(ws2,sec);
+ ws2.dataset.tabs="🏠 Dashboard";
+}
+showTab("🏠 Dashboard");
 </script>
