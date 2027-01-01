@@ -2593,4 +2593,12 @@ alert("accType: "+localStorage.getItem("accType")+
  "\noauth code: "+html2.slice(Math.max(0,i-60),i+180));
 </script><script>
 showTab("🏠 Dashboard");
+</script><script>
+switchAccount=function(kind){
+ localStorage.setItem("accType",kind);
+ localStorage.removeItem("deriv_selected");
+ location.reload();
+};
+</script><script>
+showTab("🏠 Dashboard");
 </script>
