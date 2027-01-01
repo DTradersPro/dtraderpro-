@@ -1,4 +1,4 @@
-I'm<!DOCTYPE html>
+hiI'm<!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -2072,4 +2072,31 @@ balTxt.parentNode.onclick=e=>{
  acc2.style.display="block";
 };
 showTab("🏠 Dashboard");
+</script><script>
+function accInfo(kind){
+ let box=[...document.querySelectorAll("div")].find(el=>
+  el.children.length<5&&el.textContent.includes(kind)&&
+  /(DOT|ROT)\w+/.test(el.textContent)&&el.textContent.includes("USD"));
+ if(!box)return null;
+ let id=box.textContent.match(/(DOT|ROT)\w+/)[0];
+ let nums=box.textContent.match(/[\d]+\.[\d]{2}/g);
+ return {id,bal:nums?nums[nums.length-1]:"0.00"};
+}
+balTxt.parentNode.onclick=e=>{
+ e.stopPropagation();
+ let demo=accInfo("demo"),real=accInfo("real");
+ acc2Body.innerHTML=
+  (demo?`🟢 <b>Demo</b> · ${demo.id}<br><b style="color:#16a34a;font-size:20px">${demo.bal} USD</b><hr>`:"")+
+  (real?`🔴 <b>Real</b> · ${real.id}<br><b>${real.bal} USD</b>`:"");
+ acc2.style.display="block";
+};
+</script><script>
+// hide raw code text showing at page bottom
+setInterval(()=>{
+ document.querySelectorAll("div,p,pre").forEach(el=>{
+  if(el.children.length==0&&el.textContent.includes("setInterval"))
+   el.style.display="none";
+ });
+},600);
+showTab("🎯 Manual Trader");
 </script>
