@@ -2384,4 +2384,42 @@ document.body.appendChild(dbg);
 </script><script>
 showTab("🎯 Manual Trader");
 setTimeout(()=>dbg.scrollIntoView(),800);
+</script><div id="digitStats" style="display:flex;gap:10px;margin:12px">
+<div style="flex:1;background:#dcfce7;color:#166534;border-radius:14px;padding:12px;text-align:center;font-weight:800" id="mostDigit">Most: -</div>
+<div style="flex:1;background:#fee2e2;color:#991b1b;border-radius:14px;padding:12px;text-align:center;font-weight:800" id="leastDigit">Least: -</div>
+</div>
+<script>
+function updateDigitStats(){
+ let data=[];
+ document.querySelectorAll("div,span").forEach(el=>{
+  let m=el.textContent.trim().match(/^([0-9])\s*([\d.]+)%$/);
+  if(m)data.push({d:m[1],p:parseFloat(m[2])});
+ });
+ if(data.length<10)return;
+ data=[...new Map(data.map(x=>[x.d,x])).values()];
+ let sorted=[...data].sort((a,b)=>b.p-a.p);
+ mostDigit.textContent="🔥 Most: "+sorted[0].d+" ("+sorted[0].p+"%)";
+ leastDigit.textContent="❄️ Least: "+sorted[sorted.length-1].d+" ("+sorted[sorted.length-1].p+"%)";
+}
+setInterval(updateDigitStats,1000);
+</script><script>
+// put stats bar just above digit circles
+let circle=[...document.querySelectorAll("div,span")].find(el=>
+ /^[0-9]$/.test(el.textContent.trim())&&el.parentNode.textContent.includes("%"));
+if(circle){
+ let row=circle;
+ while(row.parentNode&&row.parentNode.textContent.length<120)row=row.parentNode;
+ row.parentNode.insertBefore(digitStats,row);
+}
+showTab("🎯 Manual Trader");
+</script><script>
+dbg.style.display="block";
+let keys=[];
+for(let i=0;i<localStorage.length;i++)keys.push(localStorage.key(i));
+dbg.innerHTML="storage keys: "+keys.join(", ")+
+ "<br>url params: "+[...new URLSearchParams(location.search).keys()].join(", ");
+document.body.appendChild(dbg);
+</script><script>
+showTab("🎯 Manual Trader");
+setTimeout(()=>dbg.scrollIntoView(),800);
 </script>
