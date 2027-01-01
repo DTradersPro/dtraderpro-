@@ -1177,4 +1177,78 @@ document.head.appendChild(desc);
 let og=document.createElement("meta");
 og.setAttribute("property","og:title");og.content="DTraderPro";
 document.head.appendChild(og);
-</script><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%230f172a'/><text x='50' y='66' font-size='42' font-weight='bold' fill='%23facc15' text-anchor='middle'>DT</text></svg>">
+</script><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%230f172a'/><text x='50' y='66' font-size='42' font-weight='bold' fill='%23facc15' text-anchor='middle'>DT</text></svg>"><script>
+// hide chart, circles are the tool
+proChart.style.display="none";
+// load 1000 ticks like real one
+startProTicks=function(){
+ if(proWS)proWS.close();proPrices=[];
+ proWS=new WebSocket("wss://api.derivws.com/trading/v1/options/ws/public");
+ proWS.onopen=()=>{proWS.send(JSON.stringify({ticks_history:proSym,count:1000,end:"latest",style:"ticks"}));
+  proWS.send(JSON.stringify({ticks:proSym}));};
+ proWS.onmessage=e=>{let m=JSON.parse(e.data);
+  if(m.history){proPrices=m.history.prices.map(Number);drawPro();}
+  if(m.tick){proPrices.push(m.tick.quote);proPrices=proPrices.slice(-1000);drawPro();}};
+};
+startProTicks();
+</script><script>
+let baseDrawPro=drawPro;
+drawPro=function(){
+ baseDrawPro();
+ if(!proPrices.length)return;
+ let ds=proPrices.map(p=>lastDigit(p)),cur=ds[ds.length-1],prev=ds[ds.length-2];
+ let pcts=[0,1,2,3,4,5,6,7,8,9].map(d=>ds.filter(v=>v==d).length/ds.length*100);
+ let mx=Math.max(...pcts),mn=Math.min(...pcts);
+ proDigits.innerHTML=pcts.map((pct,d)=>{
+  let col=pct==mx?"#2a9d8f":pct==mn?"#ef4444":"#cbd5e1";
+  let deg=Math.min(pct/15*360,360);
+  return `<div onclick="tapCircle(${d})" style="position:relative;width:66px;height:66px;margin:auto;cursor:pointer">
+   ${d==prev&&d!=cur?'<span style="position:absolute;top:-4px;right:6px;color:#f97316">▲</span>':""}
+   <div style="width:66px;height:66px;border-radius:50%;background:conic-gradient(${col} ${deg}deg,#e5e7eb ${deg}deg);display:flex;align-items:center;justify-content:center;${d==proBarrier&&proType=="Over/Under"?"outline:3px solid #111;outline-offset:2px":""}">
+   <div style="width:54px;height:54px;border-radius:50%;background:${d==cur?"#1e3a5f":"#fff"};color:${d==cur?"#fff":"#111"};display:flex;flex-direction:column;justify-content:center">
+   <b style="font-size:19px;line-height:1">${d}</b><small>${pct.toFixed(1)}%</small></div></div></div>`;
+ }).join("");
+};
+function tapCircle(d){
+ proBarrier=d;
+ if(proType!="Over/Under")setType("Over/Under");
+ drawProButtons();drawPro();
+ proOut.textContent="Selected digit "+d+" - tap Over or Under";
+}
+// real payout maths for Over/Under
+let baseButtons=drawProButtons;
+drawProButtons=function(){
+ baseButtons();
+ if(proType=="Over/Under"){
+  let s=Number(proStake.value)||1,b=proBarrier;
+  let overP=(9-b)/10,underP=b/10;
+  btnA.innerHTML=`↗ Over<br><small>Payout ${overP?(s*0.92/overP).toFixed(2):"0.00"} USD</small>`;
+  btnB.innerHTML=`↘ Under<br><small>Payout ${underP?(s*0.92/underP).toFixed(2):"0.00"} USD</small>`;
+ }
+};
+setType("Over/Under");proBarrier=5;drawProButtons();
+showTab("🎯 Manual Trader");
+</script><script>
+// remove duplicate green pill + old login header
+if(document.getElementById("accPill"))accPill.remove();
+if(typeof loginHeader!="undefined"&&loginHeader)loginHeader.style.display="none";
+// squeeze white top bar
+topBar.style.padding="4px 12px";
+topBar.style.minHeight="48px";
+balBtn.style.fontSize="17px";
+</script><script>
+// force-hide old manual trader forever
+sections.forEach(el=>{
+ if(el.id!="proManual"&&el.textContent.includes("MANUAL TRADER (DEMO)"))
+  el.dataset.tabs="HIDDEN";
+});
+let finalShow=showTab;
+showTab=function(tab,btn){
+ finalShow(tab,btn);
+ if(typeof loginHeader!="undefined"&&loginHeader)loginHeader.style.display="none";
+ sections.forEach(el=>{
+  if(el.dataset.tabs=="HIDDEN")el.style.display="none";
+ });
+};
+showTab("🎯 Manual Trader");
+</script>
