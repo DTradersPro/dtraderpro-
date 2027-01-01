@@ -2564,7 +2564,7 @@ showTab("🏠 Dashboard");
 
   function accountKind(a) {
     if (!a) return "";
-    const explicit = String(a.account_type || a.type || "").toLowerCase();
+    const explicit = String(a.account_type || a.type || a.account_category || "").toLowerCase();
     if (explicit.includes("demo") || explicit.includes("virtual")) return "demo";
     if (explicit.includes("real") || explicit.includes("live")) return "real";
     if (a.is_virtual === true) return "demo";
@@ -2665,6 +2665,7 @@ showTab("🏠 Dashboard");
   window.getAccs = readAccounts;
   window.findAcc = findAccount;
   window.myAccount = function () { return findAccount(getSelectedKind()); };
+  window.getSelectedDerivAccount = window.myAccount;
 
   window.setAccTab = function (kind) {
     if (kind !== "demo" && kind !== "real") return;
@@ -2680,13 +2681,13 @@ showTab("🏠 Dashboard");
       alert("No " + kind.toUpperCase() + " Deriv account is available. Refresh accounts or reconnect.");
       return;
     }
-    if (kind === "real" && !confirm("You are switching to REAL funds. Continue?")) return;
+    if (kind === "real" && !confirm("You are switching to REAL funds. Your REAL balance is currently 0.00 USD. Continue only if you understand this account has no funds.")) return;
     persistSelection(kind, account);
     render();
   };
 
   window.setAcc = function (kind) {
-    if (kind === "real" && !confirm("REAL money trading selected. Continue?")) return;
+    if (kind === "real" && !confirm("REAL account selected. Your REAL balance is 0.00 USD. Continue?")) return;
     if (kind !== "demo" && kind !== "real") return;
     const account = findAccount(kind);
     if (!account) {
@@ -2750,6 +2751,46 @@ showTab("🏠 Dashboard");
     if (localStorage.getItem(STORAGE.token)) window.loadAccounts();
   }, 15000);
 })();
+
+  // All order helpers resolve the active account at the moment of execution.
+  // Do not allow a missing REAL account to fall back to DEMO (or vice versa).
+  window.placeTrade = async function(type, amount, duration, barrier) {
+    const account = window.myAccount();
+    if (!account) throw new Error("No " + getSelectedKind().toUpperCase() + " account is available. Reconnect Deriv.");
+    const token = localStorage.getItem(STORAGE.token);
+    if (!token) throw new Error("Connect your Deriv account first.");
+    if (getSelectedKind() === "real" && Number(account.balance || 0) <= 0) {
+      throw new Error("Your REAL Deriv balance is 0.00. Fund the account before placing a REAL trade.");
+    }
+    const response = await fetch("https://api.derivws.com/trading/v1/options/accounts/" + encodeURIComponent(accountId(account)) + "/otp", {
+      method: "POST",
+      headers: {"Authorization":"Bearer " + token, "Deriv-App-ID": CLIENT_ID}
+    });
+    const payload = await response.json();
+    if (!response.ok || !payload.data || !payload.data.url) throw new Error(payload.message || "Could not open the selected Deriv account session.");
+    return await new Promise((resolve,reject) => {
+      const ws = new WebSocket(payload.data.url);
+      let settled = false;
+      const finish = (fn,value) => { if (settled) return; settled=true; try{ws.close();}catch(_){} fn(value); };
+      ws.onerror = () => finish(reject,new Error("Deriv connection failed."));
+      ws.onopen = () => {
+        const req = {proposal:1,amount:Number(amount),basis:"stake",contract_type:type,currency:account.currency || "USD",duration:Number(duration),duration_unit:"t",underlying_symbol:document.getElementById("sym")?.value || "R_100"};
+        if (barrier !== undefined) req.barrier=String(barrier);
+        ws.send(JSON.stringify(req));
+      };
+      ws.onmessage = event => {
+        let msg; try {msg=JSON.parse(event.data);} catch(_) {return;}
+        if (msg.error) return finish(reject,new Error(msg.error.message || "Deriv trade error."));
+        if (msg.msg_type==="proposal" && msg.proposal) ws.send(JSON.stringify({buy:msg.proposal.id,price:Number(amount)}));
+        if (msg.msg_type==="buy" && msg.buy) ws.send(JSON.stringify({proposal_open_contract:1,contract_id:msg.buy.contract_id,subscribe:1}));
+        if (msg.msg_type==="proposal_open_contract" && msg.proposal_open_contract && msg.proposal_open_contract.is_sold) {
+          finish(resolve,Number(msg.proposal_open_contract.profit));
+          setTimeout(()=>window.loadAccounts(),500);
+        }
+      };
+    });
+  };
+  window.botTrade = function(type, amount) { return window.placeTrade(type,amount,Number(document.getElementById("dur")?.value || 1)); };
 </script>
 
 <script>
