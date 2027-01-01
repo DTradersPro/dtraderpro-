@@ -2522,4 +2522,35 @@ function applyDigitStyles(){
 setInterval(applyDigitStyles,800);
 </script><script>
 showTab("🎯 Manual Trader");
+</script><script>
+setInterval(()=>{if(window.dbg)dbg.style.display="none"},300);
+function switchAccount(kind){
+ let accs;
+ try{accs=JSON.parse(localStorage.getItem("deriv_accounts"))}catch(e){}
+ if(!accs){alert("No accounts stored");return}
+ let list=Array.isArray(accs)?accs:Object.values(accs);
+ let pick=list.find(a=>{
+  let s=JSON.stringify(a).toLowerCase();
+  return kind=="demo"?(s.includes("demo")||s.includes("vrtc")||s.includes("dot"))
+                     :(s.includes("real")||s.includes("rot")&&!s.includes("demo"));
+ })||list[kind=="demo"?0:1];
+ let token=pick&&(pick.token||pick.access_token||pick.value);
+ if(!token){alert("Token not found: "+JSON.stringify(pick).slice(0,120));return}
+ localStorage.setItem("deriv_token",token);
+ location.reload();
+}
+</script><script>
+// make account rows clickable
+let _oldClick=balTxt.parentNode.onclick;
+balTxt.parentNode.onclick=e=>{
+ _oldClick(e);
+ setTimeout(()=>{
+  acc2Body.innerHTML+=
+   `<div style="display:flex;gap:10px;margin-top:16px">
+    <button onclick="switchAccount('demo')" style="flex:1;padding:13px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-weight:800">Use Demo</button>
+    <button onclick="switchAccount('real')" style="flex:1;padding:13px;border:0;border-radius:12px;background:#dc2626;color:#fff;font-weight:800">Use Real</button>
+   </div>`;
+ },50);
+};
+showTab("🎯 Manual Trader");
 </script>
