@@ -2099,4 +2099,42 @@ setInterval(()=>{
  });
 },600);
 showTab("🎯 Manual Trader");
+</script><script>
+balTxt.parentNode.onclick=e=>{
+ e.stopPropagation();
+ let t=document.body.textContent;
+ let demoId=(t.match(/DOT\d+/)||["Demo account"])[0];
+ let realId=(t.match(/ROT\d+/)||["Real account"])[0];
+ let demoBal=balTxt.textContent.replace(" USD","");
+ acc2Body.innerHTML=
+  `🟢 <b>Demo</b> · ${demoId}<br><b style="color:#16a34a;font-size:20px">${demoBal} USD</b><hr>`+
+  `🔴 <b>Real</b> · ${realId}<br><b>0.00 USD</b>`;
+ acc2.style.display="block";
+};
+</script><script>
+acc2Body.style.textAlign="left";
+acc2.querySelector("h3").style.cssText="margin:0 0 14px;color:#111;text-align:left;letter-spacing:0";
+showTab("🎯 Manual Trader");
+</script><script>
+(function(){
+ let walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ let bad=[];
+ while(walk.nextNode()){
+  let t=walk.currentNode.textContent;
+  if(t.includes("setInterval")||t.includes("showTab("))
+   bad.push(walk.currentNode);
+ }
+ bad.forEach(n=>{
+  if(n.parentNode&&n.parentNode.tagName!="SCRIPT")
+   n.parentNode.style.display="none";
+ });
+})();
+</script><div id="footer2" style="text-align:center;color:#64748b;padding:26px 14px 40px;font-size:14px">
+<b style="color:#facc15">DTraderPro</b><br>
+Trade smarter. Manage risk. Grow consistently.<br>
+<small>© 2027 DTraderPro · Not financial advice</small>
+</div>
+<script>
+document.body.appendChild(footer2);
+showTab("🎯 Manual Trader");
 </script>
