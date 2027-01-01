@@ -2329,4 +2329,59 @@ WebSocket.prototype.send=function(d){
  return _send2.call(this,d);
 };
 showTab("🎯 Manual Trader");
+</script><script>
+resultBanner.style.cssText="display:none;position:fixed;top:38%;left:50%;transform:translate(-50%,-50%) scale(.8);z-index:999;font-size:30px;font-weight:900;padding:28px 34px;border-radius:22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.45);transition:all .25s";
+new MutationObserver(()=>{
+ if(resultBanner.textContent){
+  resultBanner.style.display="block";
+  requestAnimationFrame(()=>resultBanner.style.transform="translate(-50%,-50%) scale(1)");
+  setTimeout(()=>{
+   resultBanner.style.transform="translate(-50%,-50%) scale(.8)";
+   setTimeout(()=>{resultBanner.style.display="none";resultBanner.textContent=""},250);
+  },3500);
+ }
+}).observe(resultBanner,{childList:true});
+resultBanner.onclick=()=>resultBanner.style.display="none";
+</script><script>
+showTab("🎯 Manual Trader");
+</script><div id="wonPop" style="display:none;position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);z-index:9999;font-size:32px;font-weight:900;padding:30px 36px;border-radius:24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)"></div>
+<script>
+resultBanner.style.display="none";
+new MutationObserver(()=>{
+ let t=resultBanner.textContent;
+ if(!t)return;
+ let win=t.includes("WON");
+ wonPop.textContent=t;
+ wonPop.style.background=win?"#dcfce7":"#fee2e2";
+ wonPop.style.color=win?"#16a34a":"#dc2626";
+ wonPop.style.display="block";
+ setTimeout(()=>wonPop.style.display="none",3500);
+}).observe(resultBanner,{childList:true});
+wonPop.onclick=()=>wonPop.style.display="none";
+</script><script>
+moveCursor=function(d){
+ document.querySelectorAll("div,span,button").forEach(el=>{
+  if(!/^[0-9]$/.test(el.textContent.trim()))return;
+  let r=el.getBoundingClientRect();
+  if(r.width<25||r.width>65||r.height>65)return;
+  if(!el.parentNode.textContent.includes("%"))return;
+  let on=el.textContent.trim()==d;
+  el.style.transform=on?"scale(1.3)":"scale(1)";
+  el.style.boxShadow=on?"0 0 0 4px #facc15":"none";
+  el.style.transition="all .25s";
+  el.style.zIndex=on?"5":"1";
+ });
+ lastDigit=d;
+};
+showTab("🎯 Manual Trader");
+</script><script>
+dbg.style.display="block";
+let keys=[];
+for(let i=0;i<localStorage.length;i++)keys.push(localStorage.key(i));
+dbg.innerHTML="storage keys: "+keys.join(", ")+
+ "<br>url params: "+[...new URLSearchParams(location.search).keys()].join(", ");
+document.body.appendChild(dbg);
+</script><script>
+showTab("🎯 Manual Trader");
+setTimeout(()=>dbg.scrollIntoView(),800);
 </script>
