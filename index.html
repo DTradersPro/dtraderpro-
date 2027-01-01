@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+I'm<!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1991,5 +1991,37 @@ if(ws2&&lg){
  document.body.insertBefore(ws2,sec);
  ws2.dataset.tabs="🏠 Dashboard";
 }
+showTab("🏠 Dashboard");
+</script><script>
+let accMode="Demo";
+document.addEventListener("click",e=>{
+ let t=e.target.textContent.trim();
+ if(t=="Real"||t=="Demo")accMode=t;
+});
+setInterval(()=>{
+ let real=document.body.textContent.match(/real\s+(ROT\w+)[\s\S]{0,80}?USD\s*([\d.]+)/i);
+ let demo=document.body.textContent.match(/demo\s+(DOT\w+)[\s\S]{0,80}?USD\s*([\d.]+)/i);
+ let a=accMode=="Real"?real:demo;
+ if(!a)return;
+ document.querySelectorAll("div").forEach(el=>{
+  if(el.children.length<4&&/USD/.test(el.textContent)&&/(DOT|ROT)\w+/.test(el.textContent)&&el.closest("#accModal")){
+   el.innerHTML=`🇺🇸 <b>USD</b> · ${a[1]} &nbsp;<b style="color:#16a34a">${Number(a[2]).toFixed(2)} USD</b>`;
+  }
+ });
+},700);
+</script><div id="ws2" style="background:#07182e;border-radius:20px;padding:22px 18px;margin:14px;color:#fff">
+<p style="color:#facc15;letter-spacing:2px;font-size:13px;margin:0">DERIV TRADING WORKSPACE</p>
+<h1 style="font-size:32px;line-height:1.15;margin:12px 0">Trade smarter with<br><span style="color:#facc15">DTraderPro.</span></h1>
+<p style="color:#cbd5e1;line-height:1.6">Manual trading, automated bots, digit analysis and risk tools in one fast workspace.</p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px">
+<div onclick="showTab('🎯 Manual Trader')" style="background:#0b2440;border:1px solid #1e3a5f;border-radius:16px;padding:16px">🎯<br><b>Manual Trader</b></div>
+<div onclick="showTab('⚙️ Auto Trades')" style="background:#0b2440;border:1px solid #1e3a5f;border-radius:16px;padding:16px">⚙️<br><b>Auto Trades</b></div>
+<div onclick="showTab('📊 Analysis Tool')" style="background:#0b2440;border:1px solid #1e3a5f;border-radius:16px;padding:16px">📊<br><b>Analysis Tool</b></div>
+<div onclick="showTab('🛒 Bot Store')" style="background:#0b2440;border:1px solid #1e3a5f;border-radius:16px;padding:16px">🛒<br><b>Bot Store</b></div>
+</div></div>
+<script>
+document.querySelectorAll("#workspace").forEach(w=>w.style.display="none");
+ticker.after(ws2);
+setInterval(()=>ws2.style.display=currentTab=="🏠 Dashboard"?"":"none",500);
 showTab("🏠 Dashboard");
 </script>
