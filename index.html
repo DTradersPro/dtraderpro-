@@ -929,4 +929,37 @@ dash.sort((a,b)=>{
 });
 dash.forEach(el=>document.body.appendChild(el));
 showTab("🏠 Dashboard");
+</script><script>
+// move login header above tabs, always visible
+let loginHeader=sections.find(el=>el.textContent.includes("Use API token"));
+if(loginHeader){
+ loginHeader.dataset.tabs="ALWAYS";
+ document.body.prepend(loginHeader);
+ loginHeader.style.display="";
+}
+let oldShowTab=showTab;
+showTab=function(tab,btn){
+ oldShowTab(tab,btn);
+ if(loginHeader)loginHeader.style.display="";
+};
+showTab("🏠 Dashboard");
+</script><div id="quickActions" style="padding:18px;background:#020617">
+<h2 id="greeting" style="text-align:center;color:#fff;margin:6px"></h2>
+<p style="text-align:center;color:#94a3b8;font-style:italic">"Progress begins with an honest review."</p>
+<p style="text-align:center;color:#38bdf8;letter-spacing:3px">— QUICK ACTIONS —</p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+<button onclick="showTab('🔧 Bot Builder')" style="padding:22px;text-align:left;border:1px solid #0ea5e9;border-radius:18px;background:#07182e;color:#fff"><span style="font-size:26px">🤖</span><br><b style="font-size:18px">Bot Builder</b><br><small style="color:#94a3b8">Create and customize your trading bots</small><br><br><span style="color:#38bdf8">Build bot ↗</span></button>
+<button onclick="showTab('🛒 Bot Store')" style="padding:22px;text-align:left;border:1px solid #eab308;border-radius:18px;background:#07182e;color:#fff"><span style="font-size:26px">👑</span><br><b style="font-size:18px">Bot Store</b><br><small style="color:#94a3b8">Explore powerful trading strategies</small><br><br><span style="color:#facc15">Explore bots ↗</span></button>
+<button onclick="showTab('📊 Analysis Tool')" style="padding:22px;text-align:left;border:1px solid #0ea5e9;border-radius:18px;background:#07182e;color:#fff"><span style="font-size:26px">📊</span><br><b style="font-size:18px">Analysis Tools</b><br><small style="color:#94a3b8">Smart tools for better market analysis</small><br><br><span style="color:#38bdf8">Open tools ↗</span></button>
+<button onclick="showTab('⚙️ Auto Trades')" style="padding:22px;text-align:left;border:1px solid #eab308;border-radius:18px;background:#07182e;color:#fff"><span style="font-size:26px">⚡</span><br><b style="font-size:18px">Auto Trades</b><br><small style="color:#94a3b8">Automate your trading strategy</small><br><br><span style="color:#facc15">Configure ↗</span></button>
+</div>
+<button onclick="showTab('👥 Copy Trading')" style="width:100%;margin-top:12px;padding:22px;text-align:left;border:1px solid #a855f7;border-radius:18px;background:#07182e;color:#fff"><span style="font-size:26px">🛡️</span> <b style="font-size:18px">Copy Trading</b><br><small style="color:#94a3b8">Copy top traders and grow together</small><br><span style="color:#c084fc">Get started ↗</span></button>
+</div>
+<script>
+let hr=new Date().getHours();
+greeting.textContent=hr<12?"Good morning":hr<17?"Good afternoon":"Good evening";
+quickActions.dataset.tabs="🏠 Dashboard";
+sections.push(quickActions);
+tabBar.after(quickActions);
+showTab("🏠 Dashboard");
 </script>
