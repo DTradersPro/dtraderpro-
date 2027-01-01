@@ -2576,4 +2576,13 @@ WebSocket.prototype.send=function(d){
  return _send6.call(this,d);
 };
 showTab("🎯 Manual Trader");
+</script><script>
+let links=[...document.querySelectorAll("a,button")]
+ .map(el=>el.href||el.getAttribute("onclick")||"")
+ .filter(t=>t.includes("deriv")||t.includes("oauth")||t.includes("app_id"));
+let html=document.documentElement.innerHTML;
+let m=html.match(/app_id[=:]\s*"?(\d+)/);
+alert("links: "+links.join(" | ").slice(0,300)+"\napp_id: "+(m?m[1]:"not found"));
+</script><script>
+showTab("🏠 Dashboard");
 </script>
