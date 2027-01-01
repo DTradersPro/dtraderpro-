@@ -874,4 +874,42 @@ newTabs.forEach(t=>{
  tabBar.appendChild(b);
 });
 showTab("🏠 Dashboard");
+</script><script>
+// hide old duplicate nav
+document.querySelectorAll("nav").forEach(n=>n.style.display="none");
+sections.forEach(el=>{
+ let html=el.innerHTML;
+ if(el.querySelector("#botTP")||el.querySelector("#botStake"))
+  el.dataset.tabs="⚙️ Auto Trades";
+ else if(el.querySelector("#digType")||el.querySelector("#stake"))
+  el.dataset.tabs="🎯 Manual Trader";
+ else if(el.querySelector("#sym")||el.querySelector("#price"))
+  el.dataset.tabs="🏠 Dashboard";
+ else if(!el.querySelector("h3")&&el.textContent.includes("RISE"))
+  el.dataset.tabs="⚙️ Auto Trades";
+ else if(!el.querySelector("h3")&&el.textContent.trim().length<3)
+  el.dataset.tabs="🏠 Dashboard";
+});
+showTab("🏠 Dashboard");
+</script><script>
+// split any section containing 2 tools: move 2nd h3 onwards out
+sections.slice().forEach(el=>{
+ let hs=[...el.querySelectorAll(":scope > h3, :scope > div > h3")];
+ if(hs.length>1){
+  hs.slice(1).forEach(h=>{
+   let box=document.createElement("div");
+   box.style.cssText="padding:16px;background:#020617;text-align:center";
+   let node=h;
+   while(node){let next=node.nextSibling;box.appendChild(node);node=next;}
+   el.after(box);sections.push(box);
+  });
+ }
+});
+// re-run classification for new boxes
+sections.forEach(el=>{
+ let titles=[...el.querySelectorAll("h3")].map(h=>h.textContent).join(" ");
+ let matched=newTabs.filter(t=>t[1].some(k=>titles.includes(k))).map(t=>t[0]);
+ if(matched.length)el.dataset.tabs=matched.join("|");
+});
+showTab("🏠 Dashboard");
 </script>
