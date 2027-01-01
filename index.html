@@ -631,4 +631,31 @@ sym.onchange=()=>{
 <b style="color:#facc15">MAVOH FX</b><br>
 Trade responsibly. Bots do not guarantee profit.<br>
 Demo first, always set stop loss.
-</footer>
+</footer><div style="padding:16px;background:#020617">
+<h3 style="text-align:center;color:#fb923c">🔧 BOT BUILDER</h3>
+<div style="border:1px solid #ea580c;border-radius:18px;padding:18px;background:#07182e">
+<label>Contract</label>
+<select id="buildType" style="width:100%;padding:14px;border-radius:10px;margin:8px 0">
+<option value="DIGITEVEN">Even</option>
+<option value="DIGITODD">Odd</option>
+<option value="DIGITOVER">Over</option>
+<option value="DIGITUNDER">Under</option>
+<option value="DIGITMATCH">Matches</option>
+<option value="DIGITDIFF">Differs</option>
+<option value="CALL">Rise</option>
+<option value="PUT">Fall</option>
+</select>
+<label>Barrier / Digit (Over, Under, Matches, Differs only)</label>
+<input id="buildBarrier" type="number" value="5" min="0" max="9" style="width:100%;padding:14px;border-radius:10px;margin:8px 0">
+<p style="color:#94a3b8;text-align:center">Uses stake, martingale, TP and SL from Auto Bot</p>
+<button onclick="runBuilder()" style="width:100%;padding:18px;border:0;border-radius:14px;background:#ea580c;color:#fff;font-weight:bold;font-size:18px">▶ RUN MY BOT</button>
+</div></div><script>
+function runBuilder(){
+ let t=buildType.value;
+ let need=["DIGITOVER","DIGITUNDER","DIGITMATCH","DIGITDIFF"].includes(t);
+ preset(t,need?Number(buildBarrier.value):undefined);
+ document.querySelectorAll("h3").forEach(h=>{
+  if(h.textContent.includes("BOT STORE"))h.scrollIntoView({behavior:"smooth"});
+ });
+}
+</script>
