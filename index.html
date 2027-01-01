@@ -1876,4 +1876,16 @@ chartBox.after(digitRow);
  },1000);
 })();
 showTab("🎯 Manual Trader");
+</script><script>
+proDigits.style.display="none";
+setInterval(()=>proDigits.style.display="none",800);
+</script><script>
+setInterval(()=>{
+ document.querySelectorAll("div").forEach(el=>{
+  let t=el.textContent.trim();
+  if(t.length<30&&t.includes("Open New Chart"))
+   el.style.display=currentTab=="🏠 Dashboard"?"":"none";
+ });
+},600);
+showTab("🎯 Manual Trader");
 </script>
