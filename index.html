@@ -2175,4 +2175,21 @@ setInterval(()=>{
 },600);
 </script><script>
 showTab("🏠 Dashboard");
+</script><script>
+setInterval(()=>{
+ document.querySelectorAll("div").forEach(el=>{
+  if(el.children.length<3&&el.textContent.includes("DEMO ROT"))
+   el.style.display="none";
+ });
+ let walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ let bad=[];
+ while(walk.nextNode()){
+  let n=walk.currentNode;
+  if(n.parentNode&&n.parentNode.tagName!="SCRIPT"&&n.textContent.includes("hil'm"))
+   bad.push(n);
+ }
+ bad.forEach(n=>n.remove());
+},600);
+</script><script>
+showTab("🏠 Dashboard");
 </script>
