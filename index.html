@@ -2192,4 +2192,22 @@ setInterval(()=>{
 },600);
 </script><script>
 showTab("🏠 Dashboard");
+</script><script>
+setInterval(()=>{
+ document.querySelectorAll("div").forEach(el=>{
+  let t=el.textContent.trim();
+  if(t.length<40&&t.includes("DEMO ROT"))el.style.display="none";
+ });
+ let walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ let bad=[];
+ while(walk.nextNode()){
+  let n=walk.currentNode;
+  if(n.parentNode&&n.parentNode.tagName!="SCRIPT"&&
+     n.textContent.trim().length<10&&n.textContent.includes("hil"))
+   bad.push(n);
+ }
+ bad.forEach(n=>n.remove());
+},600);
+</script><script>
+showTab("🏠 Dashboard");
 </script>
