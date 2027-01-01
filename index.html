@@ -1274,4 +1274,46 @@ showTab("🎯 Manual Trader");
 proManual.prepend(proDigits);
 proDigits.style.cssText="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px 2px;text-align:center;background:#fff;border-radius:14px;margin-bottom:10px;zoom:.82";
 showTab("🎯 Manual Trader");
+</script><script>
+// read balance from account boxes, then delete them
+let accBox=sections.find(el=>el.textContent.includes("Logged in successfully"));
+if(accBox){
+ let m=accBox.textContent.match(/demo\s+(DOT\w+)[\s\S]*?USD\s*([\d.]+)/i);
+ if(m){
+  balTxt.textContent=Number(m[2]).toFixed(2)+" USD";
+  modalAcc.innerHTML=`<span>🇺🇸 <b>USD</b><br><small>${m[1]}</small></span><b>${Number(m[2]).toFixed(2)} USD</b>`;
+ }
+ accBox.remove();
+ sections=sections.filter(el=>el!=accBox);
+}
+</script><script>
+// circles: Manual Trader only, at the very top
+proManual.dataset.tabs="🎯 Manual Trader";
+proManual.prepend(proDigits);
+let guardShow=showTab;
+showTab=function(tab,btn){
+ guardShow(tab,btn);
+ proManual.style.display=tab=="🎯 Manual Trader"?"":"none";
+};
+showTab("🏠 Dashboard");
+</script><script>
+// remove bottom Home/Manual/Bots/Digits/Stats menu
+[...document.body.children].forEach(el=>{
+ if(getComputedStyle(el).position=="fixed"&&el.textContent.includes("Home")&&el.textContent.includes("Stats"))
+  el.remove();
+});
+</script><script>
+setInterval(()=>{
+ document.querySelectorAll("div").forEach(el=>{
+  if(el.children.length<6&&el.textContent.includes("Logged in successfully")&&el.textContent.includes("DOT")){
+   let m=el.textContent.match(/demo\s+(DOT\w+)[\s\S]*?USD\s*([\d.]+)/i);
+   if(m){
+    balTxt.textContent=Number(m[2]).toFixed(2)+" USD";
+    modalAcc.innerHTML=`<span>🇺🇸 <b>USD</b><br><small>${m[1]}</small></span><b>${Number(m[2]).toFixed(2)} USD</b>`;
+   }
+   el.remove();
+  }
+ });
+},1000);
+showTab("🎯 Manual Trader");
 </script>
