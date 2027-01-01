@@ -2228,4 +2228,16 @@ setInterval(()=>{
 },400);
 </script><script>
 showTab("🏠 Dashboard");
+</script><script>
+function killJunk(){
+ document.querySelectorAll("body *").forEach(el=>{
+  let t=el.textContent.trim();
+  if(t.length<40&&t.includes("DEMO ROT"))el.remove();
+  if(t.startsWith("hihil"))el.remove();
+ });
+}
+killJunk();
+new MutationObserver(killJunk).observe(document.body,{childList:true,subtree:true});
+</script><script>
+showTab("🏠 Dashboard");
 </script>
