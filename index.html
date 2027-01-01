@@ -1377,4 +1377,71 @@ setInterval(()=>{
   balTxt.textContent=Number(m[2]).toFixed(2)+" USD";
 },1000);
 showTab("🎯 Manual Trader");
+</script><script>
+barrierRow.style.gap="6px";
+barrierRow.style.margin="6px 0";
+[...barrierRow.children].forEach(b=>{
+ b.style.padding="8px 0";
+ b.style.fontSize="15px";
+ b.style.borderRadius="8px";
+});
+typeName.parentNode.style.fontSize="17px";
+typeName.parentNode.style.padding="4px 0";
+</script><script>
+proDur.style.cssText="flex:0 0 74px;padding:9px;border:0;background:#f3f4f6;border-radius:9px;font-size:15px";
+proStake.style.cssText="flex:0 0 74px;padding:9px;border:0;background:#f3f4f6;border-radius:9px;font-size:16px;font-weight:bold;text-align:center";
+let row=proDur.parentNode;
+row.style.gap="7px";row.style.paddingTop="9px";row.style.fontSize="14px";
+btnA.style.padding="12px";btnB.style.padding="12px";
+btnA.style.fontSize="18px";btnB.style.fontSize="18px";
+showTab("🎯 Manual Trader");
+</script><div id="keyModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:400">
+<div style="background:#fff;color:#111;margin:90px 14px;border-radius:18px;padding:20px">
+<div onclick="keyModal.style.display='none'" style="text-align:right;font-size:26px">✕</div>
+<div style="display:flex;text-align:center;font-size:19px">
+<div id="keyDurTab" onclick="keyMode='dur';drawKey()" style="flex:1;padding:12px">Duration<br><b id="keyDurVal">5 Ticks</b></div>
+<div id="keyAmtTab" onclick="keyMode='amt';drawKey()" style="flex:1;padding:12px">Amount<br><b id="keyAmtVal">1.00 USD</b></div>
+</div>
+<div style="display:flex;text-align:center;font-size:18px;border-top:1px solid #eee">
+<div style="flex:1;padding:14px;border-bottom:3px solid #111;font-weight:bold">Stake</div>
+<div style="flex:1;padding:14px;color:#666">Payout</div>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;background:#f3f4f6;border-radius:12px;padding:18px 22px;margin:18px 0;font-size:24px">
+<span onclick="keyStep(-1)">−</span><b id="keyVal">1.00</b><span onclick="keyStep(1)">+</span>
+</div>
+<div id="keyPad" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;text-align:center"></div>
+</div></div><script>
+let keyMode="amt",keyStr="1";
+keyPad.innerHTML=[7,8,9,"⌫",4,5,6,"",1,2,3,"OK",0,".","",""].map(k=>
+ k===""?"<span></span>":`<button onclick="keyTap('${k}')" style="padding:20px 0;border:0;border-radius:28px;background:#f3f4f6;font-size:22px;font-weight:bold">${k}</button>`).join("");
+function drawKey(){
+ keyDurTab.style.borderBottom=keyMode=="dur"?"3px solid #111":"";
+ keyAmtTab.style.borderBottom=keyMode=="amt"?"3px solid #111":"";
+ keyDurTab.style.fontWeight=keyMode=="dur"?"bold":"normal";
+ keyAmtTab.style.fontWeight=keyMode=="amt"?"bold":"normal";
+ keyVal.textContent=keyMode=="dur"?keyStr:Number(keyStr||0).toFixed(2);
+ keyDurVal.textContent=proDur.value+" Ticks";
+ keyAmtVal.textContent=Number(proStake.value).toFixed(2)+" USD";
+}
+function keyTap(k){
+ if(k=="OK"){
+  if(keyMode=="dur"){let v=Math.min(10,Math.max(1,parseInt(keyStr)||1));
+   if(![...proDur.options].some(o=>o.value==v)){let o=document.createElement("option");o.value=v;o.textContent=v;proDur.appendChild(o);}
+   proDur.value=v;
+  }else proStake.value=Math.max(.35,Number(keyStr)||1);
+  drawProButtons();keyModal.style.display="none";return;
+ }
+ if(k=="⌫")keyStr=keyStr.slice(0,-1);
+ else if(k=="."&&keyStr.includes("."))return;
+ else keyStr=(keyStr=="0"?k:keyStr+k);
+ drawKey();
+}
+function keyStep(d){
+ let v=(Number(keyStr)||0)+d*(keyMode=="dur"?1:1);
+ keyStr=String(Math.max(keyMode=="dur"?1:.35,v));drawKey();
+}
+proStake.readOnly=true;proDur.style.pointerEvents="none";
+proStake.onclick=()=>{keyMode="amt";keyStr=proStake.value;keyModal.style.display="block";drawKey();};
+proDur.parentNode.onclick=e=>{if(e.target==proStake)return;keyMode="dur";keyStr=proDur.value;keyModal.style.display="block";drawKey();};
+showTab("🎯 Manual Trader");
 </script>
