@@ -1251,4 +1251,27 @@ showTab=function(tab,btn){
  });
 };
 showTab("🎯 Manual Trader");
+</script><script>
+// account boxes + quick actions = Dashboard only
+sections.forEach(el=>{
+ if(el.textContent.includes("Logged in successfully")||
+    el.textContent.includes("QUICK ACTIONS")||
+    el.textContent.includes("ACCOUNT SWITCH"))
+  el.dataset.tabs="🏠 Dashboard";
+});
+// fix DOT / ROT account detection
+findAcc=function(type){
+ return getAccs().find(a=>{
+  let id=String(a.loginid||a.id||"");
+  return type=="demo"?(id.startsWith("DOT")||id.startsWith("VRTC")):(id.startsWith("ROT")||id.startsWith("CR"));
+ });
+};
+accType="demo";
+setAccTab("demo");
+showTab("🎯 Manual Trader");
+</script><script>
+// circles on top, smaller like TraderClas
+proManual.prepend(proDigits);
+proDigits.style.cssText="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px 2px;text-align:center;background:#fff;border-radius:14px;margin-bottom:10px;zoom:.82";
+showTab("🎯 Manual Trader");
 </script>
