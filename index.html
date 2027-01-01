@@ -1144,4 +1144,26 @@ async function proTrade(side){
 }
 startProTicks();
 showTab("🎯 Manual Trader");
+</script><script>
+// kill old manual trader + quick tools leak
+sections.forEach(el=>{
+ if(el.id!="proManual"&&el.dataset.tabs&&el.dataset.tabs.includes("🎯 Manual Trader"))
+  el.dataset.tabs="HIDDEN";
+});
+if(document.getElementById("quickActions"))
+ quickActions.dataset.tabs="🏠 Dashboard";
+proManual.style.cssText+=";width:100vw;max-width:100vw;box-sizing:border-box;margin:0";
+proStake.style.minWidth="0";proDur.style.minWidth="0";
+showTab("🎯 Manual Trader");
+</script><script>
+// make sure buttons respond + show status
+btnA.style.cursor="pointer";btnB.style.cursor="pointer";
+let oldProTrade=proTrade;
+proTrade=async function(side){
+ btnA.disabled=btnB.disabled=true;
+ btnA.style.opacity=btnB.style.opacity=.6;
+ await oldProTrade(side);
+ btnA.disabled=btnB.disabled=false;
+ btnA.style.opacity=btnB.style.opacity=1;
+};
 </script>
