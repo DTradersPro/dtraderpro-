@@ -343,4 +343,27 @@ async function digitTrade(){
    loadAccounts();ws.close();}
  };
 }
+</script><div style="padding:16px;background:#020617">
+<h3 style="text-align:center;color:#c084fc">📊 DIGIT ANALYSIS</h3>
+<div style="border:1px solid #a855f7;border-radius:18px;padding:18px;background:#07182e;text-align:center">
+<div id="digStats">Loading last 100 digits...</div>
+<div id="digGrid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:16px 0"></div>
+<button onclick="loadDigits()" style="width:100%;padding:16px;border:0;border-radius:14px;background:#a855f7;color:#fff;font-size:17px;font-weight:bold">🔄 Refresh Analysis</button>
+</div></div><script>
+function lastDigit(p){let s=String(p).replace(".","");return Number(s[s.length-1]);}
+function loadDigits(){
+ digStats.textContent="Loading last 100 digits...";
+ let ws=new WebSocket("wss://api.derivws.com/trading/v1/options/ws/public");
+ ws.onopen=()=>ws.send(JSON.stringify({ticks_history:sym.value,count:100,end:"latest",style:"ticks"}));
+ ws.onmessage=e=>{let m=JSON.parse(e.data);ws.close();
+  if(m.error){digStats.textContent=m.error.message;return;}
+  let prices=m.history.prices,digits=prices.map(lastDigit);
+  let counts=Array(10).fill(0);digits.forEach(d=>counts[d]++);
+  let even=digits.filter(d=>d%2==0).length;
+  let max=Math.max(...counts),min=Math.min(...counts);
+  digStats.innerHTML=`Last digit: <b style="font-size:24px;color:#39ff14">${digits[digits.length-1]}</b><br>Even ${even}% &nbsp; Odd ${100-even}%<br>Over 5: ${digits.filter(d=>d>5).length}% &nbsp; Under 5: ${digits.filter(d=>d<5).length}%`;
+  digGrid.innerHTML=counts.map((c,i)=>`<div style="border:2px solid ${c==max?"#22c55e":c==min?"#ef4444":"#155e75"};border-radius:50%;padding:14px 0"><b style="font-size:20px">${i}</b><br>${c}%</div>`).join("");
+ };
+}
+loadDigits();
 </script>
