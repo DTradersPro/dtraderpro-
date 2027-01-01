@@ -2286,4 +2286,47 @@ WebSocket.prototype.send=function(d){
 </script><script>
 document.body.appendChild(dbg);
 showTab("🎯 Manual Trader");
+</script><div id="resultBanner" style="display:none;text-align:center;font-size:22px;font-weight:800;padding:14px;margin:12px;border-radius:14px"></div>
+<script>
+function digitCircles(){
+ return [...document.querySelectorAll("div,span,button")].filter(el=>
+  /^[0-9]$/.test(el.textContent.trim())&&
+  el.getBoundingClientRect().width>25&&el.getBoundingClientRect().width<60&&
+  el.getBoundingClientRect().top<700);
+}
+let lastDigit=null;
+function moveCursor(d){
+ let cs=digitCircles();
+ cs.forEach(c=>{
+  let on=c.textContent.trim()==d;
+  c.style.transform=on?"scale(1.25)":"scale(1)";
+  c.style.boxShadow=on?"0 0 0 4px #facc15":"none";
+  c.style.transition="all .25s";
+  if(on)c.style.background="#2563eb",c.style.color="#fff";
+ });
+ lastDigit=d;
+}
+</script><script>
+let _send2=WebSocket.prototype.send;
+WebSocket.prototype.send=function(d){
+ if(!this._hooked2){this._hooked2=1;
+  this.addEventListener("message",e=>{
+   let m;try{m=JSON.parse(e.data)}catch(x){return}
+   if(m.tick&&m.tick.quote)moveCursor(String(m.tick.quote).slice(-1));
+   let c=m.proposal_open_contract;
+   if(c&&c.is_sold){
+    let win=c.profit>0;
+    resultBanner.style.display="block";
+    resultBanner.style.background=win?"#dcfce7":"#fee2e2";
+    resultBanner.style.color=win?"#16a34a":"#dc2626";
+    resultBanner.textContent=(win?"🎉 WON +":"❌ LOST ")+Number(c.profit).toFixed(2)+" USD";
+    let cs=digitCircles();
+    cs.forEach(x=>{if(x.textContent.trim()==lastDigit)
+     x.style.boxShadow="0 0 0 5px "+(win?"#22c55e":"#ef4444")});
+   }
+  });
+ }
+ return _send2.call(this,d);
+};
+showTab("🎯 Manual Trader");
 </script>
