@@ -912,4 +912,21 @@ sections.forEach(el=>{
  if(matched.length)el.dataset.tabs=matched.join("|");
 });
 showTab("🏠 Dashboard");
+</script><script>
+document.title="DTraderPro - Deriv Bots";
+let walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+let nodes=[];
+while(walker.nextNode())nodes.push(walker.currentNode);
+nodes.forEach(n=>{
+ n.textContent=n.textContent.replaceAll("MAVOH FX","DTraderPro").replaceAll("Mavoh FX","DTraderPro");
+});
+</script><script>
+// put account + price sections first on Dashboard
+let dash=sections.filter(el=>el.dataset.tabs=="🏠 Dashboard");
+dash.sort((a,b)=>{
+ let score=el=>el.querySelector("#sym")?0:el.textContent.includes("Logged in")?1:el.textContent.includes("ACCOUNT SWITCH")?2:3;
+ return score(a)-score(b);
+});
+dash.forEach(el=>document.body.appendChild(el));
+showTab("🏠 Dashboard");
 </script>
