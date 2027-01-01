@@ -1052,4 +1052,96 @@ tickSyms.forEach(s=>{
    el.style.color=m.tick.quote>=old?"#39ff14":"#ef4444";
   }};
 });
+</script><div id="proManual" style="background:#f3f4f6;color:#111;padding:12px">
+<h3 style="display:none">MANUAL TRADER</h3>
+<div onclick="marketModal.style.display='block'" style="background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 10px #ddd">
+<b id="mktName" style="font-size:20px">Volatility 100 Index</b> <span style="float:right;font-size:22px">⌄</span><br>
+<span id="mktPrice" style="color:#555">Loading...</span>
+</div>
+<canvas id="proChart" width="700" height="360" style="width:100%;background:#fff;border-radius:14px;margin-top:10px"></canvas>
+<div id="proDigits" style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:16px 4px;text-align:center"></div>
+<div style="background:#fff;border-radius:16px;padding:16px">
+<div onclick="typeModal.style.display='block'" style="display:flex;justify-content:space-between;font-size:20px;font-weight:bold;padding:10px 0">
+<span id="typeName">↗ Rise/Fall</span><span>›</span></div>
+<div id="barrierRow" style="display:none;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0"></div>
+<div style="display:flex;gap:10px;align-items:center;border-top:1px solid #eee;padding-top:14px">
+<select id="proDur" style="flex:1;padding:13px;border:0;background:#f3f4f6;border-radius:10px;font-size:16px">
+<option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>10</option>
+</select><span>ticks</span>
+<input id="proStake" type="number" value="1" style="flex:1;padding:13px;border:0;background:#f3f4f6;border-radius:10px;font-size:18px;font-weight:bold;text-align:center">
+<span>USD Stake</span>
+</div></div>
+<div style="display:flex;gap:12px;margin-top:12px">
+<button id="btnA" onclick="proTrade(0)" style="flex:1;border:0;border-radius:14px;background:#2a9d8f;color:#fff;padding:18px;font-size:20px;font-weight:bold"></button>
+<button id="btnB" onclick="proTrade(1)" style="flex:1;border:0;border-radius:14px;background:#e63946;color:#fff;padding:18px;font-size:20px;font-weight:bold"></button>
+</div>
+<div id="proOut" style="text-align:center;padding:14px;font-size:17px"></div>
+</div>
+<div id="marketModal" style="display:none;position:fixed;inset:0;background:#fff;color:#111;z-index:300;overflow:auto;padding:18px">
+<h2>Markets <span onclick="marketModal.style.display='none'" style="float:right">✕</span></h2>
+<input oninput="filterList(this,'mktList')" placeholder="🔍 Search..." style="width:100%;padding:15px;border:1px solid #ccc;border-radius:12px;box-sizing:border-box">
+<div id="mktList"></div>
+</div>
+<div id="typeModal" style="display:none;position:fixed;inset:0;background:#fff;color:#111;z-index:300;overflow:auto;padding:18px">
+<h2>Trade types <span onclick="typeModal.style.display='none'" style="float:right">✕</span></h2>
+<input oninput="filterList(this,'typeList')" placeholder="🔍 Search" style="width:100%;padding:15px;border:1px solid #f87171;border-radius:12px;box-sizing:border-box">
+<div id="typeList"></div>
+</div><script>
+proManual.dataset.tabs="🎯 Manual Trader";sections.push(proManual);
+let markets=[["Volatility 100 (1s) Index","1HZ100V"],["Volatility 10 (1s) Index","1HZ10V"],["Volatility 25 (1s) Index","1HZ25V"],["Volatility 50 (1s) Index","1HZ50V"],["Volatility 75 (1s) Index","1HZ75V"],["Volatility 10 Index","R_10"],["Volatility 25 Index","R_25"],["Volatility 50 Index","R_50"],["Volatility 75 Index","R_75"],["Volatility 100 Index","R_100"]];
+let proSym="R_100",proType="Rise/Fall",proBarrier=5,proPrices=[],proWS;
+let typeDefs={"Rise/Fall":["CALL","PUT","Rise","Fall",1.83],"Even/Odd":["DIGITEVEN","DIGITODD","Even","Odd",1.92],"Over/Under":["DIGITOVER","DIGITUNDER","Over","Under",1.85],"Matches/Differs":["DIGITMATCH","DIGITDIFF","Matches","Differs",1.09]};
+mktList.innerHTML=markets.map(m=>`<div onclick="setMarket('${m[0]}','${m[1]}')" style="padding:18px 4px;border-bottom:1px solid #eee;font-size:18px">📊 ${m[0]} <span style="float:right">☆</span></div>`).join("");
+typeList.innerHTML=`<p style="color:#888">Digits</p>`+["Matches/Differs","Even/Odd","Over/Under"].map(t=>`<div onclick="setType('${t}')" style="padding:18px 4px;font-size:19px">✦ ${t}</div>`).join("")+`<p style="color:#888">Ups & Downs</p><div onclick="setType('Rise/Fall')" style="padding:18px 4px;font-size:19px;background:#e5e7eb;border-radius:10px">↗ Rise/Fall</div>`;
+function filterList(inp,id){[...document.getElementById(id).children].forEach(el=>el.style.display=el.textContent.toLowerCase().includes(inp.value.toLowerCase())?"":"none")}
+function setMarket(name,code){proSym=code;mktName.textContent=name;marketModal.style.display="none";
+ if(![...sym.options].some(o=>o.value==code)){let o=document.createElement("option");o.value=code;o.textContent=name;sym.appendChild(o);}
+ sym.value=code;startProTicks();}
+function setType(t){proType=t;typeName.textContent="↗ "+t;typeModal.style.display="none";
+ barrierRow.style.display=(t=="Over/Under"||t=="Matches/Differs")?"grid":"none";drawProButtons();}
+barrierRow.innerHTML=[0,1,2,3,4,5,6,7,8,9].map(d=>`<button onclick="proBarrier=${d};drawProButtons()" style="padding:14px;border:0;border-radius:10px;background:#f3f4f6;font-size:17px">${d}</button>`).join("");
+function drawProButtons(){
+ let d=typeDefs[proType],s=Number(proStake.value)||1;
+ [...barrierRow.children].forEach((b,i)=>b.style.background=i==proBarrier?"#d1d5db":"#f3f4f6");
+ btnA.innerHTML=`↗ ${d[2]}<br><small>Payout ${(s*d[4]).toFixed(2)} USD</small>`;
+ btnB.innerHTML=`↘ ${d[3]}<br><small>Payout ${(s*d[4]).toFixed(2)} USD</small>`;
+}
+proStake.oninput=drawProButtons;drawProButtons();
+function startProTicks(){
+ if(proWS)proWS.close();proPrices=[];
+ proWS=new WebSocket("wss://api.derivws.com/trading/v1/options/ws/public");
+ proWS.onopen=()=>{proWS.send(JSON.stringify({ticks_history:proSym,count:100,end:"latest",style:"ticks"}));
+  proWS.send(JSON.stringify({ticks:proSym}));};
+ proWS.onmessage=e=>{let m=JSON.parse(e.data);
+  if(m.history){proPrices=m.history.prices.map(Number);drawPro();}
+  if(m.tick){proPrices.push(m.tick.quote);proPrices=proPrices.slice(-100);drawPro();}};
+}
+function drawPro(){
+ if(!proPrices.length)return;
+ let last=proPrices[proPrices.length-1],first=proPrices[0];
+ let ch=last-first;
+ mktPrice.innerHTML=`${last} <span style="color:${ch>=0?"#14b8a6":"#ef4444"}">${ch>=0?"+":""}${ch.toFixed(2)} (${(ch/first*100).toFixed(2)}%) ${ch>=0?"▲":"▼"}</span>`;
+ let c=proChart,x=c.getContext("2d");x.clearRect(0,0,700,360);
+ let mn=Math.min(...proPrices),mx=Math.max(...proPrices),rg=(mx-mn)||1;
+ x.beginPath();x.strokeStyle="#111";x.lineWidth=3;
+ proPrices.forEach((p,i)=>{let px=i/(proPrices.length-1)*620+10,py=330-(p-mn)/rg*300;i?x.lineTo(px,py):x.moveTo(px,py)});
+ x.stroke();
+ x.fillStyle="#000";x.fillRect(625,150,75,34);x.fillStyle="#fff";x.font="bold 17px Arial";x.fillText(last,632,173);
+ let ds=proPrices.map(p=>lastDigit(p)),cur=ds[ds.length-1];
+ proDigits.innerHTML=[0,1,2,3,4,5,6,7,8,9].map(d=>{
+  let pct=(ds.filter(v=>v==d).length/ds.length*100).toFixed(1);
+  return `<div style="width:62px;height:62px;margin:auto;border-radius:50%;border:6px solid ${d==cur?"#1e3a5f":pct>=11?"#2a9d8f":pct<=8?"#ef4444":"#d1d5db"};background:${d==cur?"#1e3a5f":"#fff"};color:${d==cur?"#fff":"#111"};display:flex;flex-direction:column;justify-content:center"><b style="font-size:19px">${d}</b><small>${pct}%</small></div>`;
+ }).join("");
+}
+async function proTrade(side){
+ let d=typeDefs[proType];
+ proOut.textContent="Placing "+d[2+side]+"...";
+ try{let p=await placeTrade(d[side],Number(proStake.value),Number(proDur.value),
+   (proType=="Over/Under"||proType=="Matches/Differs")?proBarrier:undefined);
+  proOut.innerHTML=`<b style="color:${p>=0?"#16a34a":"#ef4444"}">${p>=0?"+":""}${p.toFixed(2)} USD</b>`;
+  loadAccounts();
+ }catch(e){proOut.textContent="Error: "+e;}
+}
+startProTicks();
+showTab("🎯 Manual Trader");
 </script>
