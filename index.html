@@ -2634,4 +2634,16 @@ d2.onclick=()=>d2.remove();
 document.body.appendChild(d2);
 </script><script>
 showTab("🏠 Dashboard");
+</script><script>
+switchAccount=function(kind){
+ let a=JSON.parse(localStorage.getItem("deriv_accounts")||"[]");
+ let acc=a.find(x=>x.account_type===kind);
+ if(!acc)return;
+ localStorage.setItem("deriv_selected_type",kind);
+ localStorage.setItem("deriv_account_id",acc.account_id);
+ localStorage.setItem("accType",kind);
+ location.reload();
+};
+</script><script>
+showTab("🏠 Dashboard");
 </script>
