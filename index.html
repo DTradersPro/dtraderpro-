@@ -2659,4 +2659,14 @@ switchAccount=function(kind){
 };
 </script><script>
 showTab("🏠 Dashboard");
+</script><script>
+let h3=document.documentElement.innerHTML;
+let i3=h3.indexOf("Use Real");
+let d3=document.createElement("div");
+d3.style.cssText="position:fixed;inset:0;background:#000;color:#0f0;z-index:99999;overflow:auto;padding:15px;font-size:11px;white-space:pre-wrap";
+d3.textContent="type="+localStorage.getItem("deriv_selected_type")+" accType="+localStorage.getItem("accType")+"\n\n"+h3.slice(i3-400,i3+200);
+d3.onclick=()=>d3.remove();
+document.body.appendChild(d3);
+</script><script>
+showTab("🏠 Dashboard");
 </script>
