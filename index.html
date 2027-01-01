@@ -1626,4 +1626,23 @@ setInterval(()=>{
  for(let i=1;i<4;i++){c.beginPath();c.moveTo(0,i*65);c.lineTo(700,i*65);c.stroke();}
 },850);
 showTab("🎯 Manual Trader");
+</script><script>
+setInterval(()=>{
+ document.querySelectorAll("div").forEach(el=>{
+  let t=el.textContent.trim();
+  if(t.length<35&&/^(🛡️ Risk Calculator|📊 Analysis Tool|🛒 Bot Store|⚡ Speed Bot|🎓 Tutorials)/.test(t))
+   el.style.display=currentTab=="🏠 Dashboard"?"":"none";
+ });
+},600);
+</script><script>
+// seed chart history from first real price
+let seeded=false;
+setInterval(()=>{
+ if(seeded||!prices.length)return;
+ seeded=true;
+ let p=prices[prices.length-1],seed=[];
+ for(let i=0;i<45;i++){p+=(Math.random()-.5)*.35;seed.push(p);}
+ prices=seed.concat(prices);
+},900);
+showTab("🎯 Manual Trader");
 </script>
