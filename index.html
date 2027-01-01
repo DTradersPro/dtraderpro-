@@ -269,4 +269,21 @@ function botTrade(type,amt){
   };
  });
 }
+</script><script>
+async function getOTP(id){
+ for(let i=1;i<=3;i++){
+  try{
+   botLog.innerHTML+="<br>OTP try "+i;
+   let ctl=new AbortController();
+   setTimeout(()=>ctl.abort(),10000);
+   let r=await fetch("https://api.derivws.com/trading/v1/options/accounts/"+id+"/otp",{method:"POST",signal:ctl.signal,headers:{"Authorization":"Bearer "+localStorage.getItem("deriv_token"),"Deriv-App-ID":CLIENT_ID}});
+   let d=await r.json();
+   botLog.innerHTML+="<br>OTP "+r.status;
+   if(d.data&&d.data.url)return d.data.url;
+   botLog.innerHTML+="<br>"+JSON.stringify(d);
+  }catch(e){botLog.innerHTML+="<br>OTP error "+e.message;}
+  await new Promise(s=>setTimeout(s,3000));
+ }
+ throw "OTP failed";
+}
 </script>
