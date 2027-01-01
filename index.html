@@ -2137,4 +2137,25 @@ Trade smarter. Manage risk. Grow consistently.<br>
 <script>
 document.body.appendChild(footer2);
 showTab("🎯 Manual Trader");
+</script><script>
+// unhide everything part 143 hid
+document.querySelectorAll("body *").forEach(el=>{
+ if(el.style.display=="none"&&el.children.length>3)
+  el.style.display="";
+});
+document.body.style.display="";
+</script><script>
+// remove only the raw code text nodes, not their parents
+(function(){
+ let walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ let bad=[];
+ while(walk.nextNode()){
+  let n=walk.currentNode;
+  if(n.parentNode&&n.parentNode.tagName!="SCRIPT"&&
+     (n.textContent.includes("setInterval")||n.textContent.includes("showTab(")))
+   bad.push(n);
+ }
+ bad.forEach(n=>n.remove());
+})();
+showTab("🎯 Manual Trader");
 </script>
