@@ -1833,4 +1833,24 @@ document.querySelectorAll("#chartBox polyline").forEach(pl=>
  },700);
 })();
 showTab("🎯 Manual Trader");
+</script><script>
+(function(){
+ let data=[],q=310;
+ for(let i=0;i<45;i++){q+=(Math.random()-.5)*.3;data.push(q);}
+ setInterval(()=>{
+  let m=proManual.textContent.match(/Index\s*(\d+\.\d+)\s*[+-]/);
+  let p=m?parseFloat(m[1]):data[data.length-1]+(Math.random()-.5)*.25;
+  if(m)document.querySelectorAll("#chartPrice").forEach(el=>
+   el.textContent=p.toFixed(2));
+  data.push(p);
+  if(data.length>60)data.shift();
+  let min=Math.min(...data),max=Math.max(...data),r=(max-min)||1;
+  let pts=data.map((v,i)=>
+   (i/(data.length-1)*680+10)+","+(235-((v-min)/r)*210)).join(" ");
+  document.querySelectorAll("#chartBox polyline").forEach(pl=>
+   pl.setAttribute("points",pts));
+ },800);
+})();
+</script><script>
+showTab("🎯 Manual Trader");
 </script>
