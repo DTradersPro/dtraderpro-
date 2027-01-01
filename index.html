@@ -1946,7 +1946,13 @@ showTab("🎯 Manual Trader");
    el.textContent=seq.join(" "));
  },1000);
 })();
-</script><script>
+</script><script><script>
+let ws=document.querySelector("#workspace");
+let logged=[...document.querySelectorAll("div")].find(el=>
+ el.children.length<3&&el.textContent.includes("Logged in successfully"));
+if(ws&&logged)logged.parentNode.insertBefore(ws,logged);
+showTab("🏠 Dashboard");
+</script>
 setInterval(()=>{
  document.querySelectorAll("div").forEach(el=>{
   if(el.children.length<3&&el.textContent.includes("USD 0.00"))
@@ -1954,4 +1960,12 @@ setInterval(()=>{
  });
 },700);
 showTab("🎯 Manual Trader");
+</script><script>
+setInterval(()=>{
+ let m=document.body.textContent.match(/demo\s+DOT\w+[\s\S]{0,80}?USD\s*([\d.]+)/i);
+ if(m)localStorage.setItem("demoBal",m[1]);
+ let b=localStorage.getItem("demoBal");
+ if(b)document.querySelectorAll("#balTxt").forEach(el=>
+  el.textContent=Number(b).toFixed(2)+" USD");
+},700);
 </script>
