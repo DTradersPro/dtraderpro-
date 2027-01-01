@@ -1853,4 +1853,27 @@ showTab("🎯 Manual Trader");
 })();
 </script><script>
 showTab("🎯 Manual Trader");
+</script><div id="digitRow" style="background:#fff;border-radius:16px;padding:12px 8px;margin-bottom:10px;display:flex;justify-content:space-between;text-align:center"></div>
+<script>
+digitRow.innerHTML=[0,1,2,3,4,5,6,7,8,9].map(d=>`
+<div><div id="dc${d}" style="width:30px;height:30px;line-height:30px;border-radius:50%;border:2px solid #cbd5e1;font-weight:bold;font-size:14px">${d}</div>
+<small id="dp${d}" style="color:#64748b;font-size:10px">10.0%</small></div>`).join("");
+chartBox.after(digitRow);
+</script><script>
+(function(){
+ let counts=Array(10).fill(10),total=100;
+ setInterval(()=>{
+  let m=proManual.textContent.match(/Index\s*(\d+\.\d+)\s*[+-]/);
+  let d=m?parseInt(m[1].slice(-1)):Math.floor(Math.random()*10);
+  counts[d]++;total++;
+  for(let i=0;i<10;i++){
+   let c=document.getElementById("dc"+i);
+   c.style.background=i==d?"#2563eb":"#fff";
+   c.style.color=i==d?"#fff":"#111";
+   c.style.borderColor=i==d?"#2563eb":"#cbd5e1";
+   document.getElementById("dp"+i).textContent=(counts[i]/total*100).toFixed(1)+"%";
+  }
+ },1000);
+})();
+showTab("🎯 Manual Trader");
 </script>
