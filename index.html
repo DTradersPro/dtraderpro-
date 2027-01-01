@@ -2269,4 +2269,21 @@ setInterval(()=>{
 },100);
 </script><script>
 showTab("🎯 Manual Trader");
+</script><div id="dbg" style="background:#111;color:#0f0;font-size:12px;padding:12px;margin:12px;border-radius:12px;word-break:break-all;max-height:180px;overflow:auto">debug ready</div>
+<script>
+let _send=WebSocket.prototype.send;
+WebSocket.prototype.send=function(d){
+ dbg.innerHTML="➡️ "+String(d).slice(0,220)+"<br>"+dbg.innerHTML;
+ if(!this._hooked){this._hooked=1;
+  this.addEventListener("message",e=>{
+   let t=String(e.data);
+   if(t.includes("buy")||t.includes("error")||t.includes("proposal"))
+    dbg.innerHTML="⬅️ "+t.slice(0,300)+"<br>"+dbg.innerHTML;
+  });
+ }
+ return _send.call(this,d);
+};
+</script><script>
+document.body.appendChild(dbg);
+showTab("🎯 Manual Trader");
 </script>
