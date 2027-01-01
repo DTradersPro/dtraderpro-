@@ -2422,4 +2422,30 @@ document.body.appendChild(dbg);
 </script><script>
 showTab("🎯 Manual Trader");
 setTimeout(()=>dbg.scrollIntoView(),800);
+</script><script>
+// dedupe tick subscriptions, keep first per symbol only
+let seenTicks=new Set();
+let _send3=WebSocket.prototype.send;
+WebSocket.prototype.send=function(d){
+ try{
+  let m=JSON.parse(d);
+  if(m.ticks){
+   if(seenTicks.has(m.ticks))return;
+   seenTicks.add(m.ticks);
+  }
+  if(m.ticks_history&&m.count>=1000){
+   if(seenTicks.has("hist"+m.ticks_history))return;
+   seenTicks.add("hist"+m.ticks_history);
+  }
+ }catch(e){}
+ return _send3.call(this,d);
+};
+</script><script>
+// show storage keys again, ticks were overwriting debug
+let keys2=[];
+for(let i=0;i<localStorage.length;i++)keys2.push(localStorage.key(i));
+dbg.innerHTML="storage: "+keys2.join(", ")+
+ "<br>params: "+[...new URLSearchParams(location.search).keys()].join(", ");
+showTab("🏠 Dashboard");
+setTimeout(()=>dbg.scrollIntoView(),600);
 </script>
