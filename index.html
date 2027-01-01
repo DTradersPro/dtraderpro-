@@ -2669,4 +2669,14 @@ d3.onclick=()=>d3.remove();
 document.body.appendChild(d3);
 </script><script>
 showTab("🏠 Dashboard");
+</script><script>
+let h4=document.documentElement.innerHTML,out4=[],p4=0;
+while((p4=h4.indexOf("accType",p4))>-1&&out4.length<8){out4.push(h4.slice(p4-80,p4+120));p4+=7}
+let d4=document.createElement("div");
+d4.style.cssText="position:fixed;inset:0;background:#000;color:#ff0;z-index:99999;overflow:auto;padding:15px;font-size:10px;white-space:pre-wrap";
+d4.textContent=out4.join("\n\n---\n\n");
+d4.onclick=()=>d4.remove();
+document.body.appendChild(d4);
+</script><script>
+showTab("🏠 Dashboard");
 </script>
