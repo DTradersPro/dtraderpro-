@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><script>(function(){let a=window.alert;window.alert=m=>{m=String(m);if(/accType:|links:|storage:|oauth code|app_id:|Account not found/.test(m))return;a(m)}})();try{let t=localStorage.getItem("deriv_selected_type");if(t){localStorage.setItem("accType",t);let a=JSON.parse(localStorage.getItem("deriv_accounts")||"[]");let p=a.find(x=>x.account_type===t);if(p){localStorage.setItem("deriv_selected",p.account_id);localStorage.setItem("deriv_account_id",p.account_id)}}}catch(e){}</script>
+<html lang="en"><head><script>(function(){try{let t=localStorage.getItem("deriv_selected_type");if(t){localStorage.setItem("accType",t);let a=JSON.parse(localStorage.getItem("deriv_accounts")||"[]");let p=a.find(x=>x.account_type===t);if(p){localStorage.setItem("deriv_selected",p.account_id);localStorage.setItem("deriv_account_id",p.account_id)}}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DTraderPro</title>
@@ -2249,24 +2249,7 @@ setInterval(()=>{
 },100);
 </script><script>
 showTab("🎯 Manual Trader");
-</script><div id="dbg" style="background:#111;color:#0f0;font-size:12px;padding:12px;margin:12px;border-radius:12px;word-break:break-all;max-height:180px;overflow:auto">debug ready</div>
-<script>
-let _send=WebSocket.prototype.send;
-WebSocket.prototype.send=function(d){
- dbg.innerHTML="➡️ "+String(d).slice(0,220)+"<br>"+dbg.innerHTML;
- if(!this._hooked){this._hooked=1;
-  this.addEventListener("message",e=>{
-   let t=String(e.data);
-   if(t.includes("buy")||t.includes("error")||t.includes("proposal"))
-    dbg.innerHTML="⬅️ "+t.slice(0,300)+"<br>"+dbg.innerHTML;
-  });
- }
- return _send.call(this,d);
-};
-</script><script>
-document.body.appendChild(dbg);
-showTab("🎯 Manual Trader");
-</script><div id="resultBanner" style="display:none;text-align:center;font-size:22px;font-weight:800;padding:14px;margin:12px;border-radius:14px"></div>
+</script> style="display:none;text-align:center;font-size:22px;font-weight:800;padding:14px;margin:12px;border-radius:14px"></div>
 <script>
 function digitCircles(){
  return [...document.querySelectorAll("div,span,button")].filter(el=>
@@ -2355,13 +2338,6 @@ moveCursor=function(d){
 };
 showTab("🎯 Manual Trader");
 </script><script>
-dbg.style.display="block";
-let keys=[];
-for(let i=0;i<localStorage.length;i++)keys.push(localStorage.key(i));
-dbg.innerHTML="storage keys: "+keys.join(", ")+
- "<br>url params: "+[...new URLSearchParams(location.search).keys()].join(", ");
-document.body.appendChild(dbg);
-</script><script>
 showTab("🎯 Manual Trader");
 setTimeout(()=>dbg.scrollIntoView(),800);
 </script><div id="digitStats" style="display:flex;gap:10px;margin:12px">
@@ -2392,13 +2368,6 @@ if(circle){
  row.parentNode.insertBefore(digitStats,row);
 }
 showTab("🎯 Manual Trader");
-</script><script>
-dbg.style.display="block";
-let keys=[];
-for(let i=0;i<localStorage.length;i++)keys.push(localStorage.key(i));
-dbg.innerHTML="storage keys: "+keys.join(", ")+
- "<br>url params: "+[...new URLSearchParams(location.search).keys()].join(", ");
-document.body.appendChild(dbg);
 </script><script>
 showTab("🎯 Manual Trader");
 setTimeout(()=>dbg.scrollIntoView(),800);
@@ -2446,27 +2415,6 @@ WebSocket.prototype.send=function(d){
  return _send4.call(this,d);
 };
 </script><script>
-// pin debug top + order timing
-dbg.style.cssText="position:fixed;top:0;left:0;right:0;z-index:9998;background:#111;color:#0f0;font-size:12px;padding:10px;word-break:break-all";
-let keys3=[];
-for(let i=0;i<localStorage.length;i++)keys3.push(localStorage.key(i));
-dbg.textContent="storage: "+keys3.join(", ");
-let buyTime=0;
-let _send5=WebSocket.prototype.send;
-WebSocket.prototype.send=function(d){
- if(String(d).includes('"buy"'))buyTime=Date.now();
- if(!this._tHook){this._tHook=1;
-  this.addEventListener("message",e=>{
-   if(buyTime&&String(e.data).includes('"buy"')){
-    dbg.textContent="order took "+(Date.now()-buyTime)+"ms | storage: "+keys3.join(", ");
-    buyTime=0;
-   }
-  });
- }
- return _send5.call(this,d);
-};
-showTab("🎯 Manual Trader");
-</script><script>
 if(window.digitStats)digitStats.style.display="none";
 let curDigit=null;
 moveCursor=function(d){curDigit=d;applyDigitStyles()};
@@ -2502,23 +2450,6 @@ function applyDigitStyles(){
 setInterval(applyDigitStyles,800);
 </script><script>
 showTab("🎯 Manual Trader");
-</script><script>
-setInterval(()=>{if(window.dbg)dbg.style.display="none"},300);
-function switchAccount(kind){
- let accs;
- try{accs=JSON.parse(localStorage.getItem("deriv_accounts"))}catch(e){}
- if(!accs){alert("No accounts stored");return}
- let list=Array.isArray(accs)?accs:Object.values(accs);
- let pick=list.find(a=>{
-  let s=JSON.stringify(a).toLowerCase();
-  return kind=="demo"?(s.includes("demo")||s.includes("vrtc")||s.includes("dot"))
-                     :(s.includes("real")||s.includes("rot")&&!s.includes("demo"));
- })||list[kind=="demo"?0:1];
- let token=pick&&(pick.token||pick.access_token||pick.value);
- if(!token){alert("Token not found: "+JSON.stringify(pick).slice(0,120));return}
- localStorage.setItem("deriv_token",token);
- location.reload();
-}
 </script><script>
 // make account rows clickable
 let _oldClick=balTxt.parentNode.onclick;
@@ -2557,20 +2488,7 @@ WebSocket.prototype.send=function(d){
 };
 showTab("🎯 Manual Trader");
 </script><script>
-let links=[...document.querySelectorAll("a,button")]
- .map(el=>el.href||el.getAttribute("onclick")||"")
- .filter(t=>t.includes("deriv")||t.includes("oauth")||t.includes("app_id"));
-let html=document.documentElement.innerHTML;
-let m=html.match(/app_id[=:]\s*"?(\d+)/);
-alert("links: "+links.join(" | ").slice(0,300)+"\napp_id: "+(m?m[1]:"not found"));
-</script><script>
 showTab("🏠 Dashboard");
-</script><script>
-let html2=document.documentElement.innerHTML;
-let i=html2.indexOf("oauth");
-alert("accType: "+localStorage.getItem("accType")+
- "\ntoken length: "+(localStorage.getItem("deriv_token")||"").length+
- "\noauth code: "+html2.slice(Math.max(0,i-60),i+180));
 </script><script>
 showTab("🏠 Dashboard");
 </script><script>
@@ -2596,22 +2514,7 @@ switchAccount=function(kind){
 showTab("🏠 Dashboard");
 </script>
 <script>
-let h=document.documentElement.innerHTML,out=[],p=0;
-while((p=h.indexOf("deriv_selected_type",p))>-1&&out.length<3){out.push(h.slice(p-120,p+160));p+=10}
-let d=document.createElement("div");
-d.style.cssText="position:fixed;inset:0;background:#000;color:#0f0;z-index:99999;overflow:auto;padding:15px;font-size:11px;white-space:pre-wrap";
-d.textContent=out.join("\n\n---\n\n");
-d.onclick=()=>d.remove();
-document.body.appendChild(d);
-</script><script>
 showTab("🏠 Dashboard");
-</script><script>
-let a=JSON.parse(localStorage.getItem("deriv_accounts")||"[]");
-let d2=document.createElement("div");
-d2.style.cssText="position:fixed;inset:0;background:#000;color:#0f0;z-index:99999;overflow:auto;padding:15px;font-size:12px;white-space:pre-wrap";
-d2.textContent=JSON.stringify(a.map(x=>({keys:Object.keys(x),account_type:x.account_type,type:x.type,currency:x.currency,is_virtual:x.is_virtual})),null,1);
-d2.onclick=()=>d2.remove();
-document.body.appendChild(d2);
 </script><script>
 showTab("🏠 Dashboard");
 </script><script>
@@ -2640,58 +2543,13 @@ switchAccount=function(kind){
 </script><script>
 showTab("🏠 Dashboard");
 </script><script>
-let h3=document.documentElement.innerHTML;
-let i3=h3.indexOf("Use Real");
-let d3=document.createElement("div");
-d3.style.cssText="position:fixed;inset:0;background:#000;color:#0f0;z-index:99999;overflow:auto;padding:15px;font-size:11px;white-space:pre-wrap";
-d3.textContent="type="+localStorage.getItem("deriv_selected_type")+" accType="+localStorage.getItem("accType")+"\n\n"+h3.slice(i3-400,i3+200);
-d3.onclick=()=>d3.remove();
-document.body.appendChild(d3);
+showTab("🏠 Dashboard");
 </script><script>
 showTab("🏠 Dashboard");
 </script><script>
-let h4=document.documentElement.innerHTML,out4=[],p4=0;
-while((p4=h4.indexOf("accType",p4))>-1&&out4.length<8){out4.push(h4.slice(p4-80,p4+120));p4+=7}
-let d4=document.createElement("div");
-d4.style.cssText="position:fixed;inset:0;background:#000;color:#ff0;z-index:99999;overflow:auto;padding:15px;font-size:10px;white-space:pre-wrap";
-d4.textContent=out4.join("\n\n---\n\n");
-d4.onclick=()=>d4.remove();
-document.body.appendChild(d4);
-</script><script>
 showTab("🏠 Dashboard");
 </script><script>
-if(localStorage.getItem("deriv_selected_type")==="real"){
- let oc=window.confirm;window.confirm=()=>true;
- setAcc("real");
- window.confirm=oc;
- try{loadBalance()}catch(e){}
- try{connectWS()}catch(e){}
- try{fetchBalance()}catch(e){}
-}
-switchAccount=function(kind){
- localStorage.setItem("deriv_selected_type",kind);
- let a=JSON.parse(localStorage.getItem("deriv_accounts")||"[]");
- let p=a.find(x=>x.account_type===kind);
- if(p)localStorage.setItem("deriv_selected",p.account_id);
- location.reload();
-};
-</script><script>
 showTab("🏠 Dashboard");
-</script><script>
-setInterval(()=>{
- document.querySelectorAll("div").forEach(d=>{
-  if(d.style.zIndex==="99999")d.remove();
- });
-},300);
-</script><script>
-showTab("🏠 Dashboard");
-</script><script>
-setInterval(()=>{
- document.querySelectorAll("div").forEach(d=>{
-  if(d.style.zIndex==="99999")d.remove();
-  if(d.textContent.startsWith("storage:"))d.remove();
- });
-},50);
 </script><script>
 showTab("🏠 Dashboard");
 </script>
