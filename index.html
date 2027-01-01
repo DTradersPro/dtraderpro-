@@ -2625,4 +2625,13 @@ d.onclick=()=>d.remove();
 document.body.appendChild(d);
 </script><script>
 showTab("🏠 Dashboard");
+</script><script>
+let a=JSON.parse(localStorage.getItem("deriv_accounts")||"[]");
+let d2=document.createElement("div");
+d2.style.cssText="position:fixed;inset:0;background:#000;color:#0f0;z-index:99999;overflow:auto;padding:15px;font-size:12px;white-space:pre-wrap";
+d2.textContent=JSON.stringify(a.map(x=>({keys:Object.keys(x),account_type:x.account_type,type:x.type,currency:x.currency,is_virtual:x.is_virtual})),null,1);
+d2.onclick=()=>d2.remove();
+document.body.appendChild(d2);
+</script><script>
+showTab("🏠 Dashboard");
 </script>
