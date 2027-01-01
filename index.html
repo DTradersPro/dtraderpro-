@@ -730,4 +730,31 @@ preset=function(type,barrier){
  }
  guardedPreset(type,barrier);
 };
+</script><script>
+let pages=document.createElement("div");
+pages.id="pages";
+pages.style.cssText="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;height:calc(100dvh - 68px);scrollbar-width:none";
+document.body.style.margin="0";
+document.body.style.overflow="hidden";
+let items=[...document.body.children].filter(el=>
+ ["DIV","HEADER","NAV","SECTION","FOOTER"].includes(el.tagName)&&
+ getComputedStyle(el).position!="fixed"
+);
+items.forEach(el=>{
+ el.style.cssText+=";min-width:100vw;max-width:100vw;height:100%;overflow-y:auto;scroll-snap-align:start;box-sizing:border-box;flex-shrink:0";
+ pages.appendChild(el);
+});
+document.body.prepend(pages);
+</script><script>
+function goSec(name){
+ document.querySelectorAll("h3").forEach(h=>{
+  if(h.textContent.includes(name))
+   h.scrollIntoView({behavior:"smooth",inline:"start",block:"start"});
+ });
+}
+let pageNames=["Home","Manual","Bots","Digits","Stats"];
+pages.onscroll=()=>{
+ let i=Math.round(pages.scrollLeft/innerWidth);
+ document.title="MAVOH FX - Page "+(i+1);
+};
 </script>
