@@ -2448,4 +2448,42 @@ dbg.innerHTML="storage: "+keys2.join(", ")+
  "<br>params: "+[...new URLSearchParams(location.search).keys()].join(", ");
 showTab("🏠 Dashboard");
 setTimeout(()=>dbg.scrollIntoView(),600);
+</script><script>
+let symMap={"Volatility 10 (1s)":"1HZ10V","Volatility 25 (1s)":"1HZ25V",
+"Volatility 50 (1s)":"1HZ50V","Volatility 75 (1s)":"1HZ75V",
+"Volatility 100 (1s)":"1HZ100V","Volatility 10":"R_10","Volatility 25":"R_25",
+"Volatility 50":"R_50","Volatility 75":"R_75","Volatility 100":"R_100"};
+let _send4=WebSocket.prototype.send;
+WebSocket.prototype.send=function(d){
+ try{
+  let m=JSON.parse(d);
+  let label=[...document.querySelectorAll("select")].map(s=>s.value).join(" ");
+  let cur=Object.keys(symMap).find(k=>document.body.textContent.includes(k)&&label.includes(k));
+  let curSym=cur?symMap[cur]:"1HZ100V";
+  if(m.ticks&&m.ticks!=curSym)return;
+  if(m.ticks_history&&m.ticks_history!=curSym)return;
+ }catch(e){}
+ return _send4.call(this,d);
+};
+</script><script>
+// pin debug top + order timing
+dbg.style.cssText="position:fixed;top:0;left:0;right:0;z-index:9998;background:#111;color:#0f0;font-size:12px;padding:10px;word-break:break-all";
+let keys3=[];
+for(let i=0;i<localStorage.length;i++)keys3.push(localStorage.key(i));
+dbg.textContent="storage: "+keys3.join(", ");
+let buyTime=0;
+let _send5=WebSocket.prototype.send;
+WebSocket.prototype.send=function(d){
+ if(String(d).includes('"buy"'))buyTime=Date.now();
+ if(!this._tHook){this._tHook=1;
+  this.addEventListener("message",e=>{
+   if(buyTime&&String(e.data).includes('"buy"')){
+    dbg.textContent="order took "+(Date.now()-buyTime)+"ms | storage: "+keys3.join(", ");
+    buyTime=0;
+   }
+  });
+ }
+ return _send5.call(this,d);
+};
+showTab("🎯 Manual Trader");
 </script>
