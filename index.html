@@ -1275,18 +1275,6 @@ proManual.prepend(proDigits);
 proDigits.style.cssText="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px 2px;text-align:center;background:#fff;border-radius:14px;margin-bottom:10px;zoom:.82";
 showTab("🎯 Manual Trader");
 </script><script>
-// read balance from account boxes, then delete them
-let accBox=sections.find(el=>el.textContent.includes("Logged in successfully"));
-if(accBox){
- let m=accBox.textContent.match(/demo\s+(DOT\w+)[\s\S]*?USD\s*([\d.]+)/i);
- if(m){
-  balTxt.textContent=Number(m[2]).toFixed(2)+" USD";
-  modalAcc.innerHTML=`<span>🇺🇸 <b>USD</b><br><small>${m[1]}</small></span><b>${Number(m[2]).toFixed(2)} USD</b>`;
- }
- accBox.remove();
- sections=sections.filter(el=>el!=accBox);
-}
-</script><script>
 // circles: Manual Trader only, at the very top
 proManual.dataset.tabs="🎯 Manual Trader";
 proManual.prepend(proDigits);
@@ -1369,14 +1357,6 @@ showTab=function(tab,btn){
  if(btn)btn.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"});
  scrollTo({top:0});
 };
-</script><script>
-// keep enforcing + fix top balance from demo box
-setInterval(()=>{
- let m=document.body.textContent.match(/demo\s+(DOT\w+)[\s\S]*?USD\s*([\d.]+)/i);
- if(m&&balTxt.textContent.startsWith("0.00"))
-  balTxt.textContent=Number(m[2]).toFixed(2)+" USD";
-},1000);
-showTab("🎯 Manual Trader");
 </script><script>
 barrierRow.style.gap="6px";
 barrierRow.style.margin="6px 0";
@@ -2714,36 +2694,219 @@ setInterval(()=>{
 },50);
 </script><script>
 showTab("🏠 Dashboard");
-</script><script>
-let bg=document.createElement("div");
-bg.style.cssText="position:fixed;bottom:12px;right:12px;z-index:9998;padding:6px 10px;border-radius:20px;font-size:11px;font-weight:bold;color:#fff";
-document.body.appendChild(bg);
-setInterval(()=>{
- let t=localStorage.getItem("deriv_selected_type")||"demo";
- let a=JSON.parse(localStorage.getItem("deriv_accounts")||"[]");
- let p=a.find(x=>x.account_type===t)||{};
- bg.textContent=(t==="real"?"🔴 REAL ":"🟢 DEMO ")+(p.account_id||"");
- bg.style.background=t==="real"?"#c0392b":"#1e8449";
- if(t==="real"){
-  document.querySelectorAll("*").forEach(e=>{
-   if(e.children.length===0&&/^\d+\.\d+ USD/.test(e.textContent.trim()))
-    e.textContent=((p.balance??0).toFixed?Number(p.balance||0).toFixed(2):"0.00")+" USD v";
-  });
- }
-},500);
-</script><script>
-showTab("🏠 Dashboard");
-</script><!-- redeploy 213 --><script>
-setInterval(()=>{
- if(localStorage.getItem("deriv_selected_type")!=="real")return;
- let a=JSON.parse(localStorage.getItem("deriv_accounts")||"[]");
- let p=a.find(x=>x.account_type==="real")||{};
- let bal=Number(p.balance||0).toFixed(2)+" USD v";
- document.querySelectorAll("*").forEach(e=>{
-  if(e.children.length===0&&/^\d+\.\d+ USD/.test(e.textContent.trim())&&e.textContent.trim()!==bal)
-   e.textContent=bal;
- });
-},20);
-</script><script>
-showTab("🏠 Dashboard");
-</script><!-- redeploy 216 -->
+</script>
+<script>
+/* DTraderPro account/balance integration: one selected Deriv account is the
+   single source of truth for the header, account switcher and trade routing. */
+(function () {
+  const STORAGE = {
+    token: "deriv_token",
+    accounts: "deriv_accounts",
+    type: "deriv_selected_type",
+    selected: "deriv_selected",
+    accountId: "deriv_account_id"
+  };
+  let refreshInFlight = false;
+
+  function readAccounts() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE.accounts) || "[]");
+      if (Array.isArray(raw)) return raw;
+      if (raw && Array.isArray(raw.accounts)) return raw.accounts;
+      return [];
+    } catch (_) { return []; }
+  }
+
+  function accountId(a) {
+    return String(a && (a.account_id || a.loginid || a.id) || "");
+  }
+
+  function accountKind(a) {
+    if (!a) return "";
+    const explicit = String(a.account_type || a.type || "").toLowerCase();
+    if (explicit.includes("demo") || explicit.includes("virtual")) return "demo";
+    if (explicit.includes("real") || explicit.includes("live")) return "real";
+    if (a.is_virtual === true) return "demo";
+    if (a.is_virtual === false && accountId(a)) return "real";
+    const id = accountId(a).toUpperCase();
+    if (/^(VRTC|DOT)/.test(id)) return "demo";
+    if (/^(ROT|CR)/.test(id)) return "real";
+    return "";
+  }
+
+  function getSelectedKind() {
+    const stored = localStorage.getItem(STORAGE.type) || localStorage.getItem("accType") || "demo";
+    return stored === "real" ? "real" : "demo";
+  }
+
+  function findAccount(kind) {
+    const accounts = readAccounts();
+    const selectedId = localStorage.getItem(STORAGE.selected) || localStorage.getItem(STORAGE.accountId);
+    if (selectedId) {
+      const selected = accounts.find(a => accountId(a) === selectedId && accountKind(a) === kind);
+      if (selected) return selected;
+    }
+    return accounts.find(a => accountKind(a) === kind) || null;
+  }
+
+  function money(a) {
+    const n = Number(a && a.balance);
+    return Number.isFinite(n) ? n.toFixed(2) : "—";
+  }
+
+  function persistSelection(kind, account) {
+    localStorage.setItem(STORAGE.type, kind);
+    localStorage.setItem("accType", kind);
+    if (account) {
+      const id = accountId(account);
+      if (id) {
+        localStorage.setItem(STORAGE.selected, id);
+        localStorage.setItem(STORAGE.accountId, id);
+      }
+    } else {
+      localStorage.removeItem(STORAGE.selected);
+      localStorage.removeItem(STORAGE.accountId);
+    }
+    try { accType = kind; } catch (_) {}
+  }
+
+  function render() {
+    const kind = getSelectedKind();
+    const account = findAccount(kind);
+    const id = account ? accountId(account) : "";
+    const currency = account && account.currency ? account.currency : "USD";
+    const balance = account ? money(account) : "—";
+
+    const balanceText = document.getElementById("balTxt");
+    if (balanceText) balanceText.textContent = balance + " " + currency;
+
+    const modal = document.getElementById("modalAcc");
+    if (modal) {
+      modal.textContent = "";
+      if (account) {
+        const left = document.createElement("span");
+        left.textContent = currency + " · " + id;
+        const right = document.createElement("strong");
+        right.textContent = balance + " " + currency;
+        modal.append(left, right);
+      } else {
+        modal.textContent = kind.toUpperCase() + " account not found. Reconnect Deriv or check account access.";
+      }
+    }
+
+    const pill = document.getElementById("accPill");
+    if (pill) {
+      pill.textContent = account
+        ? kind.toUpperCase() + " " + id + " · " + balance + " " + currency
+        : kind.toUpperCase() + " · account unavailable";
+    }
+
+    const mode = document.getElementById("accMode");
+    if (mode) {
+      mode.textContent = "Trading on: " + kind.toUpperCase() + (account ? " · " + id : " · account unavailable");
+      mode.style.color = kind === "real" ? "#ef4444" : "#16a34a";
+    }
+
+    const demoTab = document.getElementById("demoTab");
+    const realTab = document.getElementById("realTab");
+    if (demoTab) demoTab.style.cssText = "flex:1;padding:12px;" + (kind === "demo" ? "border-bottom:3px solid #22c55e;font-weight:bold" : "");
+    if (realTab) realTab.style.cssText = "flex:1;padding:12px;" + (kind === "real" ? "border-bottom:3px solid #ef4444;font-weight:bold" : "");
+    const demoBtn = document.getElementById("demoBtn");
+    const realBtn = document.getElementById("realBtn");
+    if (demoBtn) demoBtn.style.background = kind === "demo" ? "#22c55e" : "#334155";
+    if (realBtn) realBtn.style.background = kind === "real" ? "#ef4444" : "#334155";
+
+    if (typeof updateHeader === "function" && updateHeader !== render) {
+      // Header is rendered above from the same selected account.
+    }
+  }
+
+  window.getAccs = readAccounts;
+  window.findAcc = findAccount;
+  window.myAccount = function () { return findAccount(getSelectedKind()); };
+
+  window.setAccTab = function (kind) {
+    if (kind !== "demo" && kind !== "real") return;
+    const account = findAccount(kind);
+    persistSelection(kind, account);
+    render();
+  };
+
+  window.switchAccount = function (kind) {
+    if (kind !== "demo" && kind !== "real") return;
+    const account = findAccount(kind);
+    if (!account) {
+      alert("No " + kind.toUpperCase() + " Deriv account is available. Refresh accounts or reconnect.");
+      return;
+    }
+    if (kind === "real" && !confirm("You are switching to REAL funds. Continue?")) return;
+    persistSelection(kind, account);
+    render();
+  };
+
+  window.setAcc = function (kind) {
+    if (kind === "real" && !confirm("REAL money trading selected. Continue?")) return;
+    if (kind !== "demo" && kind !== "real") return;
+    const account = findAccount(kind);
+    if (!account) {
+      alert("No " + kind.toUpperCase() + " account found. Please reconnect Deriv.");
+      return;
+    }
+    persistSelection(kind, account);
+    render();
+  };
+
+  window.updateHeader = render;
+
+  window.loadAccounts = async function () {
+    const token = localStorage.getItem(STORAGE.token);
+    if (!token) { render(); return; }
+    if (refreshInFlight) return;
+    refreshInFlight = true;
+    try {
+      const response = await fetch("https://api.derivws.com/trading/v1/options/accounts", {
+        method: "GET",
+        cache: "no-store",
+        headers: {
+          "Authorization": "Bearer " + token,
+          "Deriv-App-ID": CLIENT_ID
+        }
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error((payload && payload.message) || ("HTTP " + response.status));
+      let list = payload && (payload.data || payload.accounts);
+      if (!Array.isArray(list) && list && Array.isArray(list.accounts)) list = list.accounts;
+      if (!Array.isArray(list)) throw new Error("Deriv returned an unexpected accounts response.");
+      localStorage.setItem(STORAGE.accounts, JSON.stringify(list));
+
+      const kind = getSelectedKind();
+      const selected = findAccount(kind);
+      if (selected) persistSelection(kind, selected);
+      render();
+
+      const accountBox = document.getElementById("accounts");
+      if (accountBox) {
+        accountBox.textContent = list.length
+          ? "Deriv accounts connected · balances synced"
+          : "No Deriv accounts were returned for this login.";
+      }
+    } catch (error) {
+      render();
+      const accountBox = document.getElementById("accounts");
+      if (accountBox) accountBox.textContent = "Balance sync failed: " + error.message;
+    } finally {
+      refreshInFlight = false;
+    }
+  };
+
+  // Use the selected account only. Never fall back to the other account or
+  // copy the demo balance into the real account display.
+  const initialKind = getSelectedKind();
+  persistSelection(initialKind, findAccount(initialKind));
+  render();
+  if (localStorage.getItem(STORAGE.token)) window.loadAccounts();
+  window.setInterval(function () {
+    if (localStorage.getItem(STORAGE.token)) window.loadAccounts();
+  }, 15000);
+})();
+</script>
