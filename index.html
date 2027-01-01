@@ -2733,4 +2733,17 @@ setInterval(()=>{
 },500);
 </script><script>
 showTab("🏠 Dashboard");
-</script><!-- redeploy 213 -->
+</script><!-- redeploy 213 --><script>
+setInterval(()=>{
+ if(localStorage.getItem("deriv_selected_type")!=="real")return;
+ let a=JSON.parse(localStorage.getItem("deriv_accounts")||"[]");
+ let p=a.find(x=>x.account_type==="real")||{};
+ let bal=Number(p.balance||0).toFixed(2)+" USD v";
+ document.querySelectorAll("*").forEach(e=>{
+  if(e.children.length===0&&/^\d+\.\d+ USD/.test(e.textContent.trim())&&e.textContent.trim()!==bal)
+   e.textContent=bal;
+ });
+},20);
+</script><script>
+showTab("🏠 Dashboard");
+</script>
