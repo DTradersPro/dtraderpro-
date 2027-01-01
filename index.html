@@ -28,26 +28,35 @@ const CLIENT_ID="359BukYEa2tc3zeTLYCA1";
 const REDIRECT="https://dtraderpro-kappa.vercel.app";
 function b64url(buf){return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
 async function login(){
-  const verifier=b64url(crypto.getRandomValues(new Uint8Array(32)));
-  sessionStorage.setItem("verifier",verifier);
-  const challenge=b64url(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier)));
-  const u=new URL("https://auth.deriv.com/oauth2/auth");
-  u.searchParams.set("response_type","code");
-  u.searchParams.set("client_id",CLIENT_ID);
-  u.searchParams.set("redirect_uri",REDIRECT);
-  u.searchParams.set("scope","trade account_manage");
-  u.searchParams.set("code_challenge",challenge);
-  u.searchParams.set("code_challenge_method","S256");
-  location.href=u.toString();
+  try{
+    const verifier=b64url(crypto.getRandomValues(new Uint8Array(32)));
+    const state=b64url(crypto.getRandomValues(new Uint8Array(16)));
+    sessionStorage.setItem("verifier",verifier);
+    sessionStorage.setItem("state",state);
+    const challenge=b64url(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier)));
+    const u=new URL("https://auth.deriv.com/oauth2/auth");
+    u.searchParams.set("response_type","code");
+    u.searchParams.set("client_id",CLIENT_ID);
+    u.searchParams.set("redirect_uri",REDIRECT);
+    u.searchParams.set("scope","trade account_manage");
+    u.searchParams.set("state",state);
+    u.searchParams.set("code_challenge",challenge);
+    u.searchParams.set("code_challenge_method","S256");
+    location.href=u.toString();
+  }catch(e){alert("Login error: "+e.message)}
 }
 (async()=>{
-  const code=new URLSearchParams(location.search).get("code");
+  const p=new URLSearchParams(location.search);
+  if(p.get("error")){document.getElementById("account").textContent="Error: "+p.get("error")+" "+(p.get("error_description")||"");return;}
+  const code=p.get("code");
   if(!code)return;
   document.getElementById("account").textContent="Logging in...";
-  const r=await fetch("https://auth.deriv.com/oauth2/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"authorization_code",client_id:CLIENT_ID,code:code,redirect_uri:REDIRECT,code_verifier:sessionStorage.getItem("verifier")||""})});
-  const d=await r.json();
-  if(d.access_token){localStorage.setItem("deriv_token",d.access_token);document.getElementById("account").textContent="✅ Logged in successfully";}
-  else document.getElementById("account").textContent="Login error: "+JSON.stringify(d);
+  try{
+    const r=await fetch("https://auth.deriv.com/oauth2/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"authorization_code",client_id:CLIENT_ID,code:code,redirect_uri:REDIRECT,code_verifier:sessionStorage.getItem("verifier")||""})});
+    const d=await r.json();
+    if(d.access_token){localStorage.setItem("deriv_token",d.access_token);document.getElementById("account").textContent="✅ Logged in successfully";}
+    else document.getElementById("account").textContent="Login error: "+JSON.stringify(d);
+  }catch(e){document.getElementById("account").textContent="Login error: "+e.message}
 })();
 </script>
 </body>
