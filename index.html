@@ -1536,4 +1536,30 @@ function startChart(){
 proMarket.addEventListener("change",startChart);
 startChart();
 showTab("🎯 Manual Trader");
+</script><script>
+prices=[];
+setInterval(()=>{
+ let m=proManual.textContent.match(/Volatility[^\d]*([\d]+\.[\d]{2})/);
+ if(!m)return;
+ let p=parseFloat(m[1]);
+ chartPrice.textContent=p.toFixed(2);
+ if(prices[prices.length-1]==p)return;
+ prices.push(p);
+ if(prices.length>60)prices.shift();
+ let c=liveChart.getContext("2d");
+ c.clearRect(0,0,700,260);
+ if(prices.length<2)return;
+ let min=Math.min(...prices),max=Math.max(...prices),r=(max-min)||1;
+ c.beginPath();c.strokeStyle="#2563eb";c.lineWidth=4;
+ prices.forEach((v,i)=>{
+  let x=i/59*690+5,y=240-((v-min)/r)*220;
+  i?c.lineTo(x,y):c.moveTo(x,y);
+ });
+ c.stroke();
+},700);
+</script><script>
+liveChart.style.height="110px";
+chartBox.style.padding="10px 14px";
+showTab("🎯 Manual Trader");
+scrollTo({top:0});
 </script>
