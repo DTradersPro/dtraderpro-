@@ -558,4 +558,41 @@ placeTrade=async function(type,amt,duration,barrier){
  return p;
 };
 showHistory();
+</script><script>
+function showHistory(){
+ let h=JSON.parse(localStorage.getItem("history")||"[]");
+ document.getElementById("history").innerHTML=h.length?h.slice(-20).reverse().map(x=>`${x.time} ${x.type} stake ${x.amt} <b style="color:${x.profit>=0?"#39ff14":"#ef4444"}">${x.profit>=0?"+":""}${x.profit.toFixed(2)}</b>`).join("<br>"):"No trades yet in this version";
+}
+showHistory();
+</script><div style="padding:16px;background:#020617;text-align:center">
+<h3 style="color:#f59e0b">🛡️ HEDGING PRO (DEMO)</h3>
+<p style="color:#cbd5e1">Places Rise + Fall at same time, same stake</p>
+<button onclick="hedge()" style="width:100%;padding:18px;border:0;border-radius:14px;background:#f59e0b;color:#fff;font-weight:bold;font-size:17px">▶ HEDGE TRADE</button>
+<div id="hedgeOut" style="padding:14px;line-height:1.8"></div>
+<h3 style="color:#c084fc">🌀 VORTEX ENGINE</h3>
+<p style="color:#cbd5e1">Reads last 100 digits and gives signal</p>
+<button onclick="vortex()" style="width:100%;padding:18px;border:0;border-radius:14px;background:#a855f7;color:#fff;font-weight:bold;font-size:17px">🌀 GET SIGNAL</button>
+<div id="vortexOut" style="padding:14px;line-height:1.8;font-size:18px"></div>
+</div>
+<script>
+async function hedge(){
+ hedgeOut.textContent="Placing Rise + Fall...";
+ try{
+  let a=Number(stake.value);
+  let [r,f]=await Promise.all([placeTrade("CALL",a,Number(dur.value)),placeTrade("PUT",a,Number(dur.value))]);
+  hedgeOut.innerHTML=`Rise: ${r.toFixed(2)}<br>Fall: ${f.toFixed(2)}<br><b>Total: ${(r+f).toFixed(2)}</b>`;
+  loadAccounts();
+ }catch(e){hedgeOut.textContent="Error: "+e;}
+}
+function vortex(){
+ vortexOut.textContent="Analyzing...";
+ let ws=new WebSocket("wss://api.derivws.com/trading/v1/options/ws/public");
+ ws.onopen=()=>ws.send(JSON.stringify({ticks_history:sym.value,count:100,end:"latest",style:"ticks"}));
+ ws.onmessage=e=>{let m=JSON.parse(e.data);ws.close();
+  let ds=m.history.prices.map(lastDigit);
+  let even=ds.filter(d=>d%2==0).length;
+  let over=ds.filter(d=>d>5).length;
+  vortexOut.innerHTML=`Even ${even}% / Odd ${100-even}%<br>Signal: <b style="color:#39ff14">${even>=50?"EVEN":"ODD"}</b><br>Over5 ${over}% / Under5 ${100-over}%<br>Signal: <b style="color:#39ff14">${over>=50?"OVER 5":"UNDER 5"}</b>`;
+ };
+}
 </script>
