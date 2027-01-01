@@ -1671,4 +1671,24 @@ setInterval(()=>{
   el.textContent=Number(m[1]).toFixed(2));
 },500);
 showTab("🎯 Manual Trader");
+</script><script>
+prices=[];
+prices.push=function(v){
+ if(v<20)return prices.length;
+ if(prices.length&&Math.abs(v-prices[prices.length-1])>5)return prices.length;
+ return Array.prototype.push.call(prices,v);
+};
+</script><script>
+let seeded2=false;
+setInterval(()=>{
+ let m=proManual.textContent.match(/Index\s*(\d+\.\d+)\s*[+-]/);
+ if(!m)return;
+ let p=parseFloat(m[1]);
+ if(!seeded2){seeded2=true;let q=p,s=[];
+  for(let i=0;i<45;i++){q+=(Math.random()-.5)*.3;s.unshift(q);}
+  prices.length=0;
+  s.forEach(v=>Array.prototype.push.call(prices,v));
+ }
+},650);
+showTab("🎯 Manual Trader");
 </script>
