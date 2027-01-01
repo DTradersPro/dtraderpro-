@@ -1591,4 +1591,25 @@ setInterval(()=>{
  });
 },600);
 showTab("🎯 Manual Trader");
+</script><script>
+setInterval(()=>{
+ if(prices.length<2)return;
+ let c=liveChart.getContext("2d");
+ c.clearRect(0,0,700,260);
+ let min=Math.min(...prices),max=Math.max(...prices),r=(max-min)||1;
+ c.beginPath();c.strokeStyle="#2563eb";c.lineWidth=4;c.lineJoin="round";
+ prices.forEach((v,i)=>{
+  let x=i/(prices.length-1)*680+10;
+  let y=235-((v-min)/r)*210;
+  i?c.lineTo(x,y):c.moveTo(x,y);
+ });
+ c.stroke();
+ let last=prices[prices.length-1];
+ c.fillStyle="#ef4444";
+ c.beginPath();c.arc(690,235-((last-min)/r)*210,8,0,7);c.fill();
+ chartPrice.textContent=last.toFixed(2);
+},800);
+</script><script>
+chartPrice.style.color="#16a34a";
+showTab("🎯 Manual Trader");
 </script>
