@@ -2240,4 +2240,19 @@ killJunk();
 new MutationObserver(killJunk).observe(document.body,{childList:true,subtree:true});
 </script><script>
 showTab("🏠 Dashboard");
+</script><script>
+function killText(){
+ let walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ let bad=[];
+ while(walk.nextNode()){
+  let n=walk.currentNode;
+  if(n.parentNode&&n.parentNode.tagName!="SCRIPT"&&n.textContent.includes("hihil"))
+   bad.push(n);
+ }
+ bad.forEach(n=>n.remove());
+}
+killText();
+new MutationObserver(killText).observe(document.body,{childList:true,subtree:true});
+</script><script>
+showTab("🎯 Manual Trader");
 </script>
