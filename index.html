@@ -462,4 +462,35 @@ async function digitTrade(){
  }catch(e){digResult.textContent="Error: "+e;}
 }
 function botTrade(type,amt){return placeTrade(type,amt,Number(dur.value));}
+</script><div style="padding:16px;background:#020617">
+<h3 style="text-align:center;color:#facc15">👑 BOT STORE</h3>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+<button onclick="preset('DIGITEVEN')" style="padding:20px;border:1px solid #22c55e;border-radius:16px;background:#07182e;color:#fff;font-weight:bold">🟢 Even Bot<br><small>Martingale</small></button>
+<button onclick="preset('DIGITODD')" style="padding:20px;border:1px solid #0ea5e9;border-radius:16px;background:#07182e;color:#fff;font-weight:bold">🔵 Odd Bot<br><small>Martingale</small></button>
+<button onclick="preset('DIGITOVER',2)" style="padding:20px;border:1px solid #eab308;border-radius:16px;background:#07182e;color:#fff;font-weight:bold">⬆️ Over 2 Bot<br><small>Martingale</small></button>
+<button onclick="preset('DIGITUNDER',7)" style="padding:20px;border:1px solid #a855f7;border-radius:16px;background:#07182e;color:#fff;font-weight:bold">⬇️ Under 7 Bot<br><small>Martingale</small></button>
+</div>
+<div id="storeLog" style="text-align:center;padding:14px;line-height:1.7"></div>
+<button onclick="digBotRunning=false;storeLog.innerHTML+='<br>⏹ Stopping...'" style="width:100%;padding:16px;border:0;border-radius:14px;background:#ef4444;color:#fff;font-weight:bold">⏹ STOP BOT STORE BOT</button>
+</div><script>
+let digBotRunning=false;
+async function preset(type,barrier){
+ if(digBotRunning){alert("Bot already running");return;}
+ digBotRunning=true;
+ let stake0=Number(botStake.value),amt=stake0,total=0,n=0;
+ storeLog.innerHTML="🤖 "+type+(barrier!==undefined?" "+barrier:"")+" bot started on "+accType.toUpperCase();
+ while(digBotRunning){
+  n++;storeLog.innerHTML+=`<br>#${n} Stake ${amt.toFixed(2)}...`;
+  try{
+   let p=await placeTrade(type,amt,1,barrier);total+=p;
+   storeLog.innerHTML+=p>=0?` 🟢 +${p.toFixed(2)}`:` 🔴 ${p.toFixed(2)}`;
+   storeLog.innerHTML+=`<br>Total: <b>${total.toFixed(2)}</b>`;
+   loadAccounts();
+   if(total>=Number(botTP.value)){storeLog.innerHTML+="<br>🎯 Take profit";break;}
+   if(total<=-Number(botSL.value)){storeLog.innerHTML+="<br>🛑 Stop loss";break;}
+   amt=p>=0?stake0:+(amt*Number(botMult.value)).toFixed(2);
+  }catch(e){storeLog.innerHTML+="<br>Error: "+e;break;}
+ }
+ digBotRunning=false;storeLog.innerHTML+="<br>⏹ Stopped";
+}
 </script>
