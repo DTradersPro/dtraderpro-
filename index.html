@@ -106,4 +106,63 @@ let d=await r.json();
 if(d.access_token){localStorage.setItem("deriv_token",d.access_token);history.replaceState({},"",location.pathname);showLogged();}
 else account.textContent="Login error: "+JSON.stringify(d);
 })();
-</script></body></html>
+</script></body></html><div style="padding:16px;background:#020617">
+<h3 style="text-align:center;color:#38bdf8">🎛️ MANUAL TRADER (DEMO)</h3>
+<div style="border:1px solid #22c55e;border-radius:18px;padding:18px;background:#07182e;text-align:center">
+<select id="sym" onchange="startTicks()" style="width:100%;padding:14px;border-radius:10px;font-size:17px">
+<option value="R_100">Volatility 100</option>
+<option value="R_75">Volatility 75</option>
+<option value="R_50">Volatility 50</option>
+<option value="R_25">Volatility 25</option>
+<option value="R_10">Volatility 10</option>
+</select>
+<div id="price" style="font-size:36px;color:#39ff14;font-weight:bold;padding:16px">--</div>
+<label>Stake USD</label>
+<input id="stake" type="number" value="1" min="0.35" step="0.01" style="width:100%;padding:14px;border-radius:10px;font-size:17px;margin:8px 0">
+<label>Duration (ticks)</label>
+<input id="dur" type="number" value="5" min="1" style="width:100%;padding:14px;border-radius:10px;font-size:17px;margin:8px 0">
+</div></div><div style="padding:0 16px 20px;background:#020617">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+<button onclick="trade('CALL')" style="padding:20px;border:0;border-radius:14px;background:#22c55e;color:#fff;font-size:20px;font-weight:bold">▲ RISE</button>
+<button onclick="trade('PUT')" style="padding:20px;border:0;border-radius:14px;background:#ef4444;color:#fff;font-size:20px;font-weight:bold">▼ FALL</button>
+</div>
+<div id="result" style="text-align:center;padding:16px;color:#e2e8f0;word-break:break-word"></div>
+</div>
+<script>
+let tickWs;
+function startTicks(){
+ if(tickWs)tickWs.close();
+ price.textContent="Connecting...";
+ tickWs=new WebSocket("wss://api.derivws.com/trading/v1/options/ws/public");
+ tickWs.onopen=()=>tickWs.send(JSON.stringify({ticks:sym.value,subscribe:1}));
+ tickWs.onmessage=e=>{let d=JSON.parse(e.data);
+  if(d.tick)price.textContent=d.tick.quote;
+  if(d.error)price.textContent=d.error.message;};
+}
+startTicks();
+</script><script>
+async function trade(type){
+ result.textContent="Placing demo trade...";
+ try{
+  let accs=JSON.parse(localStorage.getItem("deriv_accounts")||"[]");
+  let demo=accs.find(a=>a.account_type=="demo");
+  if(!demo){result.textContent="Login first";return;}
+  let r=await fetch("https://api.derivws.com/trading/v1/options/accounts/"+demo.account_id+"/otp",{method:"POST",headers:{"Authorization":"Bearer "+localStorage.getItem("deriv_token"),"Deriv-App-ID":CLIENT_ID}});
+  let d=await r.json();
+  let url=d.data&&d.data.url;
+  if(!url){result.textContent=JSON.stringify(d);return;}
+  let ws=new WebSocket(url);
+  ws.onopen=()=>ws.send(JSON.stringify({proposal:1,amount:Number(stake.value),basis:"stake",contract_type:type,currency:"USD",duration:Number(dur.value),duration_unit:"t",underlying_symbol:sym.value}));
+  ws.onmessage=e=>{let m=JSON.parse(e.data);
+   if(m.error){result.textContent="Error: "+m.error.message;return;}
+   if(m.msg_type=="proposal")ws.send(JSON.stringify({buy:m.proposal.id,price:Number(stake.value)}));
+   if(m.msg_type=="buy"){result.innerHTML="✅ Trade placed!<br>Contract: "+m.buy.contract_id+"<br>Payout: USD "+m.buy.payout;
+    ws.send(JSON.stringify({proposal_open_contract:1,contract_id:m.buy.contract_id,subscribe:1}));}
+   if(m.msg_type=="proposal_open_contract"&&m.proposal_open_contract.is_sold){
+    let c=m.proposal_open_contract;
+    result.innerHTML=(c.profit>=0?"🟢 WIN":"🔴 LOSS")+"<br>Profit: USD "+Number(c.profit).toFixed(2);
+    loadAccounts();ws.close();}
+  };
+ }catch(e){result.textContent="Error: "+e.message;}
+}
+</script>
