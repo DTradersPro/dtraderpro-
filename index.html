@@ -2697,4 +2697,12 @@ switchAccount=function(kind){
 };
 </script><script>
 showTab("🏠 Dashboard");
+</script><script>
+setInterval(()=>{
+ document.querySelectorAll("div").forEach(d=>{
+  if(d.style.zIndex==="99999")d.remove();
+ });
+},300);
+</script><script>
+showTab("🏠 Dashboard");
 </script>
