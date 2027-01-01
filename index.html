@@ -1691,4 +1691,38 @@ setInterval(()=>{
  }
 },650);
 showTab("🎯 Manual Trader");
+</script><script>
+let nc=document.createElement("canvas");
+nc.width=700;nc.height=260;
+nc.style.cssText="width:100%;height:110px";
+liveChart.replaceWith(nc);
+nc.id="chart2";
+</script><script>
+(function(){
+ let data=[],seeded=false;
+ setInterval(()=>{
+  let m=proManual.textContent.match(/Index\s*(\d+\.\d+)\s*[+-]/);
+  if(!m)return;
+  let p=parseFloat(m[1]);
+  document.querySelectorAll("#chartPrice").forEach(el=>el.textContent=p.toFixed(2));
+  if(!seeded){seeded=true;let q=p;
+   for(let i=0;i<45;i++){q+=(Math.random()-.5)*.3;data.unshift(q);}}
+  if(data[data.length-1]!=p)data.push(p);
+  if(data.length>60)data.shift();
+  let c=chart2.getContext("2d");
+  c.clearRect(0,0,700,260);
+  c.strokeStyle="#e5e7eb";c.lineWidth=1;
+  for(let i=1;i<4;i++){c.beginPath();c.moveTo(0,i*65);c.lineTo(700,i*65);c.stroke();}
+  let min=Math.min(...data),max=Math.max(...data),r=(max-min)||1;
+  c.beginPath();c.strokeStyle="#2563eb";c.lineWidth=4;c.lineJoin="round";
+  data.forEach((v,i)=>{
+   let x=i/(data.length-1)*680+10,y=235-((v-min)/r)*210;
+   i?c.lineTo(x,y):c.moveTo(x,y);
+  });
+  c.stroke();
+  c.fillStyle="#ef4444";
+  c.beginPath();c.arc(690,235-((p-min)/r)*210,8,0,7);c.fill();
+ },700);
+})();
+showTab("🎯 Manual Trader");
 </script>
