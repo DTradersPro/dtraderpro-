@@ -5,7 +5,7 @@
 <title>DTraderPro</title>
 <style>
 *{box-sizing:border-box;font-family:Arial}
-body{margin:0;background:#020617;color:#fff}
+body{margin:0;background:#020617;color:#fff}body:not(.app-ready)>:not(#splash){visibility:hidden!important}
 #splash{position:fixed;inset:0;background:#021207;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
 .bar{width:90%;height:18px;border:1px solid #39ff14;border-radius:20px;overflow:hidden}
 .bar i{display:block;height:100%;background:#39ff14;animation:l 1.4s}
@@ -66,7 +66,7 @@ h3{text-align:center;color:#38bdf8;letter-spacing:3px;font-size:14px}
 </main><script>
 const CLIENT_ID="359BukYEa2tc3zeTLYCA1";
 const REDIRECT="https://dtraderpro-kappa.vercel.app";
-setTimeout(()=>splash.style.display="none",1600);
+
 function soon(e,n){e.preventDefault();alert(n+" is next");}
 function apiToken(){let t=prompt("Paste Deriv API token");if(t){localStorage.setItem("deriv_token",t);showLogged();}}
 function showLogged(){account.textContent="✅ Logged in successfully";loadAccounts();}
@@ -2337,9 +2337,6 @@ moveCursor=function(d){
  lastDigit=d;
 };
 showTab("🎯 Manual Trader");
-</script><script>
-showTab("🎯 Manual Trader");
-setTimeout(()=>dbg.scrollIntoView(),800);
 </script><div id="digitStats" style="display:flex;gap:10px;margin:12px">
 <div style="flex:1;background:#dcfce7;color:#166534;border-radius:14px;padding:12px;text-align:center;font-weight:800" id="mostDigit">Most: -</div>
 <div style="flex:1;background:#fee2e2;color:#991b1b;border-radius:14px;padding:12px;text-align:center;font-weight:800" id="leastDigit">Least: -</div>
@@ -2369,9 +2366,6 @@ if(circle){
 }
 showTab("🎯 Manual Trader");
 </script><script>
-showTab("🎯 Manual Trader");
-setTimeout(()=>dbg.scrollIntoView(),800);
-</script><script>
 // dedupe tick subscriptions, keep first per symbol only
 let seenTicks=new Set();
 let _send3=WebSocket.prototype.send;
@@ -2389,14 +2383,6 @@ WebSocket.prototype.send=function(d){
  }catch(e){}
  return _send3.call(this,d);
 };
-</script><script>
-// show storage keys again, ticks were overwriting debug
-let keys2=[];
-for(let i=0;i<localStorage.length;i++)keys2.push(localStorage.key(i));
-dbg.innerHTML="storage: "+keys2.join(", ")+
- "<br>params: "+[...new URLSearchParams(location.search).keys()].join(", ");
-showTab("🏠 Dashboard");
-setTimeout(()=>dbg.scrollIntoView(),600);
 </script><script>
 let symMap={"Volatility 10 (1s)":"1HZ10V","Volatility 25 (1s)":"1HZ25V",
 "Volatility 50 (1s)":"1HZ50V","Volatility 75 (1s)":"1HZ75V",
@@ -2499,9 +2485,6 @@ switchAccount=function(kind){
 };
 </script><script>
 showTab("🏠 Dashboard");
-</script><script>
-window.alert=function(){};
-setInterval(()=>{let d=document.getElementById("dbg");if(d)d.remove()},200);
 </script><script>
 showTab("🏠 Dashboard");
 </script><script>
@@ -2766,5 +2749,14 @@ showTab("🏠 Dashboard");
   window.setInterval(function () {
     if (localStorage.getItem(STORAGE.token)) window.loadAccounts();
   }, 15000);
+})();
+</script>
+
+<script>
+/* Reveal the finished interface only after the page's setup scripts have run. */
+(function () {
+  const splash = document.getElementById("splash");
+  document.body.classList.add("app-ready");
+  if (splash) splash.remove();
 })();
 </script>
