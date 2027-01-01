@@ -1,102 +1,109 @@
 <!DOCTYPE html>
 <html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DTraderPro</title>
 <style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}
+*{box-sizing:border-box;font-family:Arial}
 body{margin:0;background:#020617;color:#fff}
-#splash{position:fixed;inset:0;background:#021207;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
-#splash h2 span{color:#39ff14}.bar{width:90%;height:18px;border:1px solid #39ff14;border-radius:20px;overflow:hidden}
-.bar i{display:block;height:100%;width:70%;background:linear-gradient(90deg,#39ff14,#d4ff3f);animation:load 1.4s}
-@keyframes load{from{width:5%}to{width:100%}}
-.ticker{display:flex;gap:10px;overflow:auto;padding:10px;background:#000}
-.ticker div{white-space:nowrap;border:1px solid #14532d;border-radius:30px;padding:10px 16px}
-.green{color:#39ff14}
-header{display:flex;align-items:center;gap:8px;padding:12px;background:#fff;color:#111}
-header b{font-size:22px;margin-right:auto}header b span{color:#0284c7}
-header button{padding:11px 10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font-weight:bold}
-header .signup{background:#0ea5e9;color:#fff;border:0}
-nav{display:flex;gap:8px;overflow:auto;padding:10px;background:#f8fafc;color:#111}
-nav button{white-space:nowrap;padding:13px 18px;border:0;border-radius:14px;background:#fff;font-weight:bold}
+#splash{position:fixed;inset:0;background:#021207;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.bar{width:90%;height:18px;border:1px solid #39ff14;border-radius:20px;overflow:hidden}
+.bar i{display:block;height:100%;background:#39ff14;animation:l 1.4s}
+@keyframes l{from{width:5%}to{width:100%}}
+header{display:flex;gap:6px;align-items:center;padding:10px;background:#fff;color:#111}
+header b{font-size:20px;margin-right:auto}
+header b span{color:#0284c7}
+header button{padding:10px 7px;border-radius:9px;border:1px solid #ccc;background:#fff;font-weight:bold}
+.signup{background:#0ea5e9;color:#fff;border:0}
+</style><style>
+nav{display:flex;gap:8px;overflow:auto;padding:10px;background:#f8fafc}
+nav button{white-space:nowrap;padding:13px 16px;border:0;border-radius:14px;background:#fff;font-weight:bold}
 nav button:first-child{background:#22c55e}
-main{padding:18px 14px 40px;background:radial-gradient(circle at top,#082f49,#020617 55%)}
+main{padding:16px 14px 40px;background:radial-gradient(circle at top,#082f49,#020617 55%)}
 h3{text-align:center;color:#38bdf8;letter-spacing:3px;font-size:14px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.card{border-radius:18px;padding:18px;min-height:175px;background:#07182e;border:1px solid #0369a1}
-.card:nth-child(2){border-color:#eab308}.card:nth-child(3){border-color:#14b8a6}.card:nth-child(4){border-color:#f59e0b}
-.icon{font-size:34px}.card p{color:#cbd5e1;line-height:1.4}.card a{color:#38bdf8;font-weight:bold;text-decoration:none}
+.card{border-radius:18px;padding:18px;min-height:170px;background:#07182e;border:1px solid #0369a1}
+.card p{color:#cbd5e1}.card a{color:#38bdf8;font-weight:bold;text-decoration:none}
+.icon{font-size:34px}
 .wide{margin-top:14px;border:1px solid #7c3aed;border-radius:18px;padding:20px;background:#0b1026}
 .tool{display:flex;justify-content:space-between;padding:18px;margin:12px 0;border:1px solid #155e75;border-radius:14px;background:#07182e;font-weight:bold}
 #account{text-align:center;color:#39ff14;font-weight:bold;padding:10px}
-</style></head><body>
-
-<div id="splash">
-<div class="ticker" style="width:100%"><div>🟠 BTC/USD 67,842.10 <span class="green">▲ +0.78%</span></div><div>🟣 ETH/USD</div></div>
-<h2>Loading <span>trading experience...</span></h2>
+#accounts{text-align:center;padding:10px;word-break:break-word}
+.acc{border:1px solid #22c55e;border-radius:14px;padding:14px;margin:10px 0;background:#07182e}
+.acc span{font-size:24px;color:#39ff14;font-weight:bold}
+</style></head><body><div id="splash">
+<h2>Loading <span style="color:#39ff14">trading experience...</span></h2>
 <div class="bar"><i></i></div>
-<p>Please wait while we connect to the server...</p>
-<p>✅ Brand configuration &nbsp; 🟢 Syncing modules &nbsp; 📈 Connecting markets</p>
+<p>Please wait while we connect...</p>
 <div style="font-size:70px">🐂</div>
 </div>
-
-<header><span>☰</span><b>DTrader<span>Pro</span></b>
+<header><b>DTrader<span>Pro</span></b>
 <button onclick="login()">Log in</button>
 <button onclick="apiToken()">Use API token</button>
-<button class="signup" onclick="location.href='https://hub.deriv.com/tradershub/signup'">Sign up</button></header>
-
+<button class="signup" onclick="location.href='https://hub.deriv.com/tradershub/signup'">Sign up</button>
+</header>
 <nav>
-<button>🏠 Dashboard</button><button>🤖 Bot Builder</button><button>🛒 Bot Store</button>
-<button>🛡️ HedgingPro PRO</button><button>📊 Analysis Tool</button><button>🎛️ Manual Trader</button>
-<button>📈 Charts</button><button>⚡ Auto Trades</button><button>🎁 Free Bots</button>
-<button>👥 Copy Trading</button><button>🛡️ Risk Calculator</button><button>🎓 Tutorials</button>
-<button>⚡ Speed Bot</button><button>📉 TradingView</button><button>💻 D-Trader</button><button>🌀 Vortex Engine</button>
-</nav>
-
-<main>
+<button>🏠 Dashboard</button><button>🤖 Bot Builder</button>
+<button>🛒 Bot Store</button><button>📊 Analysis Tool</button>
+<button>🎛️ Manual Trader</button><button>📈 Charts</button>
+<button>⚡ Auto Trades</button><button>🎁 Free Bots</button>
+<button>👥 Copy Trading</button><button>🛡️ Risk Calculator</button>
+<button>🎓 Tutorials</button><button>⚡ Speed Bot</button>
+</nav><main>
 <div id="account"></div>
+<div id="accounts"></div>
 <h3>— QUICK ACTIONS —</h3>
 <div class="grid">
 <div class="card"><div class="icon">🤖</div><h2>Bot Builder</h2><p>Create and customize your trading bots</p><a href="#" onclick="soon(event,'Bot Builder')">Build bot ↗</a></div>
-<div class="card"><div class="icon">👑</div><h2>Bot Store</h2><p>Explore powerful trading strategies</p><a href="#" onclick="soon(event,'Bot Store')">Explore bots ↗</a></div>
-<div class="card"><div class="icon">📊</div><h2>Analysis Tools</h2><p>Smart tools for better market analysis</p><a href="#" onclick="soon(event,'Analysis Tools')">Open tools ↗</a></div>
-<div class="card"><div class="icon">⚡</div><h2>Auto Trades</h2><p>Automate your trading strategy</p><a href="#" onclick="soon(event,'Auto Trades')">Configure ↗</a></div>
+<div class="card" style="border-color:#eab308"><div class="icon">👑</div><h2>Bot Store</h2><p>Explore powerful trading strategies</p><a href="#" onclick="soon(event,'Bot Store')">Explore bots ↗</a></div>
+<div class="card" style="border-color:#14b8a6"><div class="icon">📊</div><h2>Analysis Tools</h2><p>Smart tools for better market analysis</p><a href="#" onclick="soon(event,'Analysis Tools')">Open tools ↗</a></div>
+<div class="card" style="border-color:#f59e0b"><div class="icon">⚡</div><h2>Auto Trades</h2><p>Automate your trading strategy</p><a href="#" onclick="soon(event,'Auto Trades')">Configure ↗</a></div>
 </div>
-
-<div class="wide"><div class="icon">🧠</div><h2>Copy Trading</h2><p>Copy top traders and grow together</p><a href="#" style="color:#c084fc;font-weight:bold" onclick="soon(event,'Copy Trading')">Get started</a></div>
-
+<div class="wide"><div class="icon">🧠</div><h2>Copy Trading</h2><p>Copy top traders and grow together</p></div>
 <h3>— QUICK TOOLS —</h3>
 <div class="tool" onclick="soon(event,'Chart')"><span>📈 Open New Chart</span><span>›</span></div>
 <div class="tool" onclick="soon(event,'Risk Calculator')"><span>🛡️ Risk Calculator</span><span>›</span></div>
-</main>
-
-<script>
-setTimeout(()=>document.getElementById("splash").style.display="none",1600);
-function soon(e,name){e.preventDefault();alert(name+" is next. We build it after Dashboard.");}
-function apiToken(){const t=prompt("Paste your Deriv API token");if(t){localStorage.setItem("deriv_token",t);showLogged();}}
-function showLogged(){document.getElementById("account").textContent="✅ Logged in successfully";}
-
+</main><script>
 const CLIENT_ID="359BukYEa2tc3zeTLYCA1";
 const REDIRECT="https://dtraderpro-kappa.vercel.app";
-function b64url(buf){return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+setTimeout(()=>splash.style.display="none",1600);
+function soon(e,n){e.preventDefault();alert(n+" is next");}
+function apiToken(){let t=prompt("Paste Deriv API token");if(t){localStorage.setItem("deriv_token",t);showLogged();}}
+function showLogged(){account.textContent="✅ Logged in successfully";loadAccounts();}
+async function loadAccounts(){
+accounts.textContent="Loading accounts...";
+try{
+let r=await fetch("https://api.derivws.com/trading/v1/options/accounts",{headers:{"Authorization":"Bearer "+localStorage.getItem("deriv_token"),"Deriv-App-ID":CLIENT_ID}});
+let d=await r.json(),list=d.data||d.accounts||[];
+if(!list.length){accounts.textContent=JSON.stringify(d);return;}
+accounts.innerHTML=list.map(a=>`<div class="acc"><b>${a.account_type||""} ${a.account_id||a.id||""}</b><br><span>${a.currency||"USD"} ${Number(a.balance||0).toFixed(2)}</span></div>`).join("");
+localStorage.setItem("deriv_accounts",JSON.stringify(list));
+}catch(e){accounts.textContent="Accounts error: "+e.message;}
+}
+</script><script>
+function b64url(b){return btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
 async function login(){
-  const verifier=b64url(crypto.getRandomValues(new Uint8Array(32)));
-  const state=b64url(crypto.getRandomValues(new Uint8Array(16)));
-  sessionStorage.setItem("verifier",verifier);sessionStorage.setItem("state",state);
-  const challenge=b64url(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier)));
-  const u=new URL("https://auth.deriv.com/oauth2/auth");
-  u.searchParams.set("response_type","code");u.searchParams.set("client_id",CLIENT_ID);
-  u.searchParams.set("redirect_uri",REDIRECT);u.searchParams.set("scope","trade account_manage");
-  u.searchParams.set("state",state);u.searchParams.set("code_challenge",challenge);
-  u.searchParams.set("code_challenge_method","S256");location.href=u.toString();
+let v=b64url(crypto.getRandomValues(new Uint8Array(32)));
+let s=b64url(crypto.getRandomValues(new Uint8Array(16)));
+sessionStorage.setItem("verifier",v);
+let c=b64url(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)));
+let u=new URL("https://auth.deriv.com/oauth2/auth");
+u.searchParams.set("response_type","code");
+u.searchParams.set("client_id",CLIENT_ID);
+u.searchParams.set("redirect_uri",REDIRECT);
+u.searchParams.set("scope","trade account_manage");
+u.searchParams.set("state",s);
+u.searchParams.set("code_challenge",c);
+u.searchParams.set("code_challenge_method","S256");
+location.href=u;
 }
 (async()=>{
-  const p=new URLSearchParams(location.search);
-  if(p.get("error")){document.getElementById("account").textContent="Error: "+p.get("error");return;}
-  const code=p.get("code");
-  if(!code){if(localStorage.getItem("deriv_token"))showLogged();return;}
-  const r=await fetch("https://auth.deriv.com/oauth2/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"authorization_code",client_id:CLIENT_ID,code:code,redirect_uri:REDIRECT,code_verifier:sessionStorage.getItem("verifier")||""})});
-  const d=await r.json();
-  if(d.access_token){localStorage.setItem("deriv_token",d.access_token);history.replaceState({},"",location.pathname);showLogged();}
-  else document.getElementById("account").textContent="Login error: "+JSON.stringify(d);
+let p=new URLSearchParams(location.search),code=p.get("code");
+if(p.get("error")){account.textContent="Error: "+p.get("error");return;}
+if(!code){if(localStorage.getItem("deriv_token"))showLogged();return;}
+let r=await fetch("https://auth.deriv.com/oauth2/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"authorization_code",client_id:CLIENT_ID,code:code,redirect_uri:REDIRECT,code_verifier:sessionStorage.getItem("verifier")||""})});
+let d=await r.json();
+if(d.access_token){localStorage.setItem("deriv_token",d.access_token);history.replaceState({},"",location.pathname);showLogged();}
+else account.textContent="Login error: "+JSON.stringify(d);
 })();
 </script></body></html>
