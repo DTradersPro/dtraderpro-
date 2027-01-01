@@ -1465,4 +1465,24 @@ function drawPositions(){
 drawPositions();
 setInterval(drawPositions,3000);
 showTab("🎯 Manual Trader");
+</script><div id="workspace" style="background:#07182e;border-radius:20px;padding:22px 18px;margin:14px;color:#fff">
+<p style="color:#facc15;letter-spacing:2px;font-size:13px;margin:0">DERIV TRADING WORKSPACE</p>
+<h1 style="font-size:34px;line-height:1.15;margin:12px 0">Trade smarter with<br><span style="color:#facc15">Mavoh FX.</span></h1>
+<p style="color:#cbd5e1;line-height:1.6">Manual trading, automated bots, digit analysis and risk tools in one fast workspace.</p>
+<div id="wsGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px"></div>
+</div><script>
+wsGrid.innerHTML=[
+["🎯","Manual Trader","Over / Under, Even / Odd"],
+["⚙️","Auto Trades","Run bots automatically"],
+["📊","Analysis Tool","Digit percentages live"],
+["🛒","Bot Store","Ready-made strategies"],
+["⚡","Speed Bot","Fast tick trading"],
+["🧾","History","Your trade results"]
+].map(x=>`<div onclick="showTab('${x[0]} ${x[1]}')" style="background:#0b2440;border:1px solid #1e3a5f;border-radius:16px;padding:16px">
+<div style="font-size:26px">${x[0]}</div><b>${x[1]}</b><br>
+<small style="color:#94a3b8">${x[2]}</small></div>`).join("");
+let dash=document.querySelector("[data-tabs='🏠 Dashboard']")||quickActions;
+dash.parentNode.insertBefore(workspace,dash);
+workspace.dataset.tabs="🏠 Dashboard";
+showTab("🏠 Dashboard");
 </script>
