@@ -8,35 +8,47 @@
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{margin:0;background:#0e0e0e;color:#fff;text-align:center}
 header{padding:20px;background:#151515;border-bottom:2px solid #ff444f}
-h1{margin:0} h1 span{color:#ff444f}
+h1{margin:0}h1 span{color:#ff444f}
 main{padding:40px 20px}
 .card{max-width:420px;margin:auto;background:#1b1b1b;padding:28px;border-radius:16px}
-button{width:100%;padding:16px;border:0;border-radius:10px;background:#ff444f;color:#fff;font-size:18px;font-weight:bold;cursor:pointer}
+button{width:100%;padding:16px;border:0;border-radius:10px;background:#ff444f;color:#fff;font-size:18px;font-weight:bold}
 #account{margin-top:20px;color:#00c853;word-break:break-all}
 </style>
 </head>
 <body>
 <header><h1>DTrader<span>Pro</span></h1></header>
-<main>
-<div class="card">
+<main><div class="card">
 <h2>Trade with Deriv</h2>
 <p>Login securely with your Deriv account to continue.</p>
 <button onclick="login()">🔐 Login with Deriv</button>
 <div id="account"></div>
-</div>
-</main>
+</div></main>
 <script>
-const APP_ID = "359BukYEa2tc3zeTLYCA1";
-function login(){
-  location.href = "https://oauth.deriv.com/oauth2/authorize?app_id=" + APP_ID + "&l=EN&brand=deriv";
+const CLIENT_ID="359BukYEa2tc3zeTLYCA1";
+const REDIRECT="https://dtraderpro-kappa.vercel.app";
+function b64url(buf){return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+async function login(){
+  const verifier=b64url(crypto.getRandomValues(new Uint8Array(32)));
+  sessionStorage.setItem("verifier",verifier);
+  const challenge=b64url(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier)));
+  const u=new URL("https://auth.deriv.com/oauth2/auth");
+  u.searchParams.set("response_type","code");
+  u.searchParams.set("client_id",CLIENT_ID);
+  u.searchParams.set("redirect_uri",REDIRECT);
+  u.searchParams.set("scope","trade account_manage");
+  u.searchParams.set("code_challenge",challenge);
+  u.searchParams.set("code_challenge_method","S256");
+  location.href=u.toString();
 }
-const p = new URLSearchParams(location.search);
-if(p.get("acct1")){
-  document.getElementById("account").innerHTML =
-    "✅ Logged in<br>Account: " + p.get("acct1") + "<br>Currency: " + (p.get("cur1") || "");
-  localStorage.setItem("deriv_acct", p.get("acct1"));
-  localStorage.setItem("deriv_token", p.get("token1"));
-}
+(async()=>{
+  const code=new URLSearchParams(location.search).get("code");
+  if(!code)return;
+  document.getElementById("account").textContent="Logging in...";
+  const r=await fetch("https://auth.deriv.com/oauth2/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"authorization_code",client_id:CLIENT_ID,code:code,redirect_uri:REDIRECT,code_verifier:sessionStorage.getItem("verifier")||""})});
+  const d=await r.json();
+  if(d.access_token){localStorage.setItem("deriv_token",d.access_token);document.getElementById("account").textContent="✅ Logged in successfully";}
+  else document.getElementById("account").textContent="Login error: "+JSON.stringify(d);
+})();
 </script>
 </body>
 </html>
