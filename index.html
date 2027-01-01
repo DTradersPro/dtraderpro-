@@ -2606,4 +2606,12 @@ window.alert=function(){};
 setInterval(()=>{let d=document.getElementById("dbg");if(d)d.remove()},200);
 </script><script>
 showTab("🏠 Dashboard");
+</script><script>
+switchAccount=function(kind){
+ localStorage.setItem("deriv_selected_type",kind);
+ localStorage.setItem("accType",kind);
+ location.reload();
+};
+</script><script>
+showTab("🏠 Dashboard");
 </script>
