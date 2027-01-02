@@ -1982,6 +1982,23 @@ if(ws2&&lg){
 showTab("🏠 Dashboard");
 </script><script>
 
+<div id="ws2" style="background:#07182e;border-radius:20px;padding:22px 18px;margin:14px;color:#fff">
+<p style="color:#facc15;letter-spacing:2px;font-size:13px;margin:0">DERIV TRADING WORKSPACE</p>
+<h1 style="font-size:32px;line-height:1.15;margin:12px 0">Trade smarter with<br><span style="color:#facc15">DTraderPro.</span></h1>
+<p style="color:#cbd5e1;line-height:1.6">Manual trading, automated bots, digit analysis and risk tools in one fast workspace.</p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px">
+<div onclick="showTab('🎯 Manual Trader')" style="background:#0b2440;border:1px solid #1e3a5f;border-radius:16px;padding:16px">🎯<br><b>Manual Trader</b></div>
+<div onclick="showTab('⚙️ Auto Trades')" style="background:#0b2440;border:1px solid #1e3a5f;border-radius:16px;padding:16px">⚙️<br><b>Auto Trades</b></div>
+<div onclick="showTab('📊 Analysis Tool')" style="background:#0b2440;border:1px solid #1e3a5f;border-radius:16px;padding:16px">📊<br><b>Analysis Tool</b></div>
+<div onclick="showTab('🛒 Bot Store')" style="background:#0b2440;border:1px solid #1e3a5f;border-radius:16px;padding:16px">🛒<br><b>Bot Store</b></div>
+</div></div>
+<script>(function(){var w=document.getElementById("ws2");var t=document.getElementById("ticker");if(w&&t)t.after(w);function sync(){if(w)w.style.display=(typeof currentTab==="undefined"||currentTab==="🏠 Dashboard")?"":"none";}sync();setInterval(sync,500);})();</script>
+<div id="acc2" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500">
+<div style="background:#fff;color:#111;margin:110px 18px;border-radius:18px;padding:22px">
+<div onclick="acc2.style.display='none'" style="text-align:right;font-size:24px">✕</div>
+<h3 style="margin:0 0 14px">Accounts</h3>
+<div id="acc2Body" style="line-height:2"></div>
+</div></div>
 <!-- DTraderPro stable account, balance and execution controller -->
 <div id="footer2" style="text-align:center;color:#64748b;padding:26px 14px 40px;font-size:14px">
   <b style="color:#facc15">DTraderPro</b><br>
