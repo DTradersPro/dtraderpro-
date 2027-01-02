@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><script>(function(){try{let t=localStorage.getItem("deriv_selected_type");if(t){localStorage.setItem("accType",t);let a=JSON.parse(localStorage.getItem("deriv_accounts")||"[]");let p=a.find(x=>x.account_type===t);if(p){localStorage.setItem("deriv_selected",p.account_id);localStorage.setItem("deriv_account_id",p.account_id)}}}catch(e){}</script>
+<html lang="en"><head><script>(function(){try{let t=localStorage.getItem("deriv_selected_type");if(t){localStorage.setItem("accType",t);let a=JSON.parse(localStorage.getItem("deriv_accounts")||"[]");let p=a.find(x=>x.account_type===t);if(p){localStorage.setItem("deriv_selected",p.account_id);localStorage.setItem("deriv_account_id",p.account_id)}}}catch(e){} })();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DTraderPro</title>
@@ -1934,41 +1934,20 @@ showTab("🎯 Manual Trader");
    el.textContent=seq.join(" "));
  },1000);
 })();
-</script><script><script>
-let ws=document.querySelector("#workspace");
-let logged=[...document.querySelectorAll("div")].find(el=>
- el.children.length<3&&el.textContent.includes("Logged in successfully"));
-if(ws&&logged)logged.parentNode.insertBefore(ws,logged);
-showTab("🏠 Dashboard");
+</script><script>
+(function(){
+ const ws=document.querySelector("#workspace");
+ const logged=[...document.querySelectorAll("div")].find(el=>
+  el.children.length<3&&(el.textContent||"").includes("Logged in successfully"));
+ if(ws&&logged){
+  let section=logged;
+  while(section.parentNode&&section.parentNode!==document.body) section=section.parentNode;
+  document.body.insertBefore(ws,section);
+  ws.dataset.tabs="🏠 Dashboard";
+ }
+})();
 </script>
-setInterval(()=>{
- document.querySelectorAll("div").forEach(el=>{
-  if(el.children.length<3&&el.textContent.includes("USD 0.00"))
-   el.style.display="none";
- });
-},700);
-showTab("🎯 Manual Trader");
-</script><script>
-setInterval(()=>{
- let m=document.body.textContent.match(/demo\s+DOT\w+[\s\S]{0,80}?USD\s*([\d.]+)/i);
- if(m)localStorage.setItem("demoBal",m[1]);
- let b=localStorage.getItem("demoBal");
- if(b)document.querySelectorAll("#balTxt").forEach(el=>
-  el.textContent=Number(b).toFixed(2)+" USD");
-},700);
-</script><script>
-function fillDemo(){
- let m=document.body.textContent.match(/demo\s+(DOT\w+)[\s\S]{0,80}?USD\s*([\d.]+)/i);
- if(!m)return;
- document.querySelectorAll("div").forEach(el=>{
-  if(el.children.length==0&&el.textContent.trim()=="No account found"){
-   el.innerHTML=`🇺🇸 <b>USD</b> · ${m[1]}<br><b style="color:#16a34a">${Number(m[2]).toFixed(2)} USD</b>`;
-   el.style.lineHeight="1.7";
-  }
- });
-}
-setInterval(fillDemo,800);
-</script><script>
+<script>
 // workspace right under ticker, above Logged in section
 let ws2=document.querySelector("#workspace");
 let lg=[...document.querySelectorAll("div")].find(el=>
@@ -2238,4 +2217,18 @@ showTab("🏠 Dashboard");
 })();
 </script>
 <script>showTab("🏠 Dashboard");</script>
+<script>
+(function(){
+ function reveal(){
+  document.body.classList.add("app-ready");
+  const splash=document.getElementById("splash");
+  if(splash) splash.remove();
+  if(typeof showTab==="function") showTab("🏠 Dashboard");
+ }
+ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",reveal,{once:true});
+ else reveal();
+ window.addEventListener("error",function(){ reveal(); });
+ setTimeout(reveal,2500);
+})();
+</script>
 </body></html>
