@@ -3082,4 +3082,9 @@ realTab.onclick=()=>{
  let a=JSON.parse(localStorage.getItem("deriv_accounts")||"[]");
  alert(JSON.stringify(a.map(x=>[x.account_id||x.loginid,x.account_type,x.is_virtual,x.balance])));
 };
+</script><script>
+let v=document.createElement("div");
+v.textContent="VERSION 224 LIVE";
+v.style.cssText="position:fixed;bottom:90px;left:10px;z-index:9999;background:#ef4444;color:#fff;padding:8px 12px;border-radius:10px;font-weight:bold";
+document.body.appendChild(v);
 </script>
