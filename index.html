@@ -3011,4 +3011,13 @@ setInterval(()=>{
    e.textContent=(t==="real"?"REAL ":"DEMO ")+e.textContent.replace(/^(REAL|DEMO)\s*/,"");
  });
 },100);
+</script><script>
+setInterval(()=>{
+ let t=localStorage.getItem("my_type")||"real";
+ let a=JSON.parse(localStorage.getItem("deriv_accounts")||"[]");
+ let p=a.find(x=>x.account_type===t)||a[0]||{};
+ let els=[...document.querySelectorAll("*")].filter(e=>e.textContent.includes("DOT92023049")||e.textContent.includes("7418"));
+ let el=els[els.length-1];
+ if(el)el.textContent=(t==="real"?"REAL ":"DEMO ")+(p.loginid||"DOT92023049")+" · "+Number(p.balance||0).toFixed(2)+" USD";
+},100);
 </script>
