@@ -3077,4 +3077,9 @@ setTimeout(()=>{
 accPill.onclick=()=>{accModal.style.display="flex"};
 realTab.onclick=()=>{setAccTab("real");accModal.style.display="none"};
 demoTab.onclick=()=>{setAccTab("demo");accModal.style.display="none"};
+</script><script>
+realTab.onclick=()=>{
+ let a=JSON.parse(localStorage.getItem("deriv_accounts")||"[]");
+ alert(JSON.stringify(a.map(x=>[x.account_id||x.loginid,x.account_type,x.is_virtual,x.balance])));
+};
 </script>
