@@ -78,6 +78,7 @@ let d=await r.json(),list=d.data||d.accounts||[];
 if(!list.length){accounts.textContent=JSON.stringify(d);return;}
 accounts.innerHTML=list.map(a=>`<div class="acc"><b>${a.account_type||""} ${a.account_id||a.id||""}</b><br><span>${a.currency||"USD"} ${Number(a.balance||0).toFixed(2)}</span></div>`).join("");
 localStorage.setItem("deriv_accounts",JSON.stringify(list));
+if(typeof setAccTab==="function"&&typeof accType!=="undefined")setAccTab(accType);
 }catch(e){accounts.textContent="Accounts error: "+e.message;}
 }
 </script><script>
