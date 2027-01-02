@@ -1980,7 +1980,7 @@ if(ws2&&lg){
  ws2.dataset.tabs="🏠 Dashboard";
 }
 showTab("🏠 Dashboard");
-</script></script>
+</script>
 <div id="ws2" style="background:#07182e;border-radius:20px;padding:22px 18px;margin:14px;color:#fff">
 <p style="color:#facc15;letter-spacing:2px;font-size:13px;margin:0">DERIV TRADING WORKSPACE</p>
 <h1 style="font-size:32px;line-height:1.15;margin:12px 0">Trade smarter with<br><span style="color:#facc15">DTraderPro.</span></h1>
@@ -2063,7 +2063,8 @@ showTab("🏠 Dashboard");
     const balance = account ? money(account) : "—";
     const bal = document.getElementById("balTxt");
     if (bal) bal.textContent = balance + " " + currency;
-    const pill = document.getElementById("accPill");
+    document.querySelectorAll("button").forEach(button => { if ((button.textContent || "").trim().toUpperCase().includes("STOP")) button.addEventListener("click", window.stopBot); });
+  const pill = document.getElementById("accPill");
     if (pill) pill.textContent = account ? kind.toUpperCase() + " " + id + " · " + balance + " " + currency : kind.toUpperCase() + " · account unavailable";
     const mode = document.getElementById("accMode");
     if (mode) mode.textContent = "Trading on: " + kind.toUpperCase() + (account ? " · " + id : " · account unavailable");
