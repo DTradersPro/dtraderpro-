@@ -132,13 +132,17 @@ else account.textContent="Login error: "+JSON.stringify(d);
 <script>
 let tickWs;
 function startTicks(){
- if(tickWs)tickWs.close();
- price.textContent="Connecting...";
+ if(tickWs){try{tickWs.close();}catch(e){}}
+ price.textContent="Connecting to "+sym.value+"...";
  tickWs=new WebSocket("wss://api.derivws.com/trading/v1/options/ws/public");
- tickWs.onopen=()=>tickWs.send(JSON.stringify({ticks:sym.value,subscribe:1}));
- tickWs.onmessage=e=>{let d=JSON.parse(e.data);
-  if(d.tick)price.textContent=d.tick.quote;
-  if(d.error)price.textContent=d.error.message;};
+ tickWs.onopen=()=>tickWs.send(JSON.stringify({ticks:sym.value,subscribe:1,req_id:71}));
+ tickWs.onmessage=e=>{
+  let d;try{d=JSON.parse(e.data);}catch(err){return;}
+  if(d.tick&&d.tick.quote!==undefined)price.textContent=Number(d.tick.quote).toFixed(d.tick.pip_size||2);
+  if(d.error)price.textContent="Market error: "+d.error.message;
+ };
+ tickWs.onerror=()=>{price.textContent="Market connection error — check network and retry.";};
+ tickWs.onclose=()=>{if(price.textContent.startsWith("Connecting"))price.textContent="Market disconnected — change market or refresh.";};
 }
 startTicks();
 </script><script>
@@ -2809,7 +2813,6 @@ showTab("🏠 Dashboard");
     return localStorage.getItem("deriv_selected_type") || localStorage.getItem("accType") || "demo";
   }
   function selectedAccount() {
-    if (typeof window.myAccount === "function") return window.myAccount();
     let list = [];
     try { list = JSON.parse(localStorage.getItem("deriv_accounts") || "[]"); } catch (_) {}
     if (!Array.isArray(list)) list = list && Array.isArray(list.accounts) ? list.accounts : [];
@@ -2819,7 +2822,7 @@ showTab("🏠 Dashboard");
       const t = String(a.account_type || a.type || "").toLowerCase();
       const demo = t.includes("demo") || t.includes("virtual") || a.is_virtual === true || /^(VRTC|DOT)/.test(id);
       return kind === "demo" ? demo : !demo;
-    }) || null;
+    }) || (typeof window.myAccount === "function" ? window.myAccount() : null);
   }
 
   window.placeTrade = async function (type, amount, duration, barrier) {
@@ -2934,6 +2937,25 @@ showTab("🏠 Dashboard");
       return originalStartBot();
     };
   }
+  function refreshTradingModeLabels() {
+    const label = selectedKind().toUpperCase();
+    document.querySelectorAll("h3").forEach(h => {
+      const t = h.textContent || "";
+      if (t.includes("MANUAL TRADER")) h.textContent = "🎛️ MANUAL TRADER (" + label + ")";
+      if (t.includes("DIGITS TRADER")) h.textContent = "🔢 DIGITS TRADER (" + label + ")";
+    });
+    const mode = document.getElementById("accMode");
+    if (mode) mode.textContent = "Trading on: " + label;
+  }
+  if (typeof window.setAccTab === "function") {
+    const originalSetAccTab = window.setAccTab;
+    window.setAccTab = function (type) {
+      const result = originalSetAccTab(type);
+      setTimeout(refreshTradingModeLabels, 0);
+      return result;
+    };
+  }
+  refreshTradingModeLabels();
   if (typeof window.updateHeader === "function") window.updateHeader();
 })();
 </script>
