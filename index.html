@@ -2797,6 +2797,147 @@ showTab("🏠 Dashboard");
   window.botTrade = function(type, amount) { return window.placeTrade(type,amount,Number(document.getElementById("dur")?.value || 1)); };
 </script>
 
+
+<style>
+/* Hide the duplicate flag/balance control while retaining its backing element for legacy refresh code. */
+#balBtn { display:none !important; }
+</style>
+<script>
+/* Route every order through the currently selected Deriv account. */
+(function () {
+  function selectedKind() {
+    return localStorage.getItem("deriv_selected_type") || localStorage.getItem("accType") || "demo";
+  }
+  function selectedAccount() {
+    if (typeof window.myAccount === "function") return window.myAccount();
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem("deriv_accounts") || "[]"); } catch (_) {}
+    if (!Array.isArray(list)) list = list && Array.isArray(list.accounts) ? list.accounts : [];
+    const kind = selectedKind();
+    return list.find(a => {
+      const id = String(a.account_id || a.loginid || a.id || "").toUpperCase();
+      const t = String(a.account_type || a.type || "").toLowerCase();
+      const demo = t.includes("demo") || t.includes("virtual") || a.is_virtual === true || /^(VRTC|DOT)/.test(id);
+      return kind === "demo" ? demo : !demo;
+    }) || null;
+  }
+
+  window.placeTrade = async function (type, amount, duration, barrier) {
+    const kind = selectedKind();
+    const account = selectedAccount();
+    if (!account) throw new Error("No " + kind.toUpperCase() + " Deriv account is available. Reconnect or refresh accounts.");
+    const token = localStorage.getItem("deriv_token");
+    if (!token) throw new Error("Connect your Deriv account first.");
+    const stake = Number(amount);
+    if (!Number.isFinite(stake) || stake <= 0) throw new Error("Enter a valid stake amount.");
+    if (kind === "real" && Number(account.balance || 0) <= 0) {
+      throw new Error("Your REAL Deriv balance is 0.00. Fund the account before placing a REAL trade.");
+    }
+    const id = String(account.account_id || account.loginid || account.id || "");
+    if (!id) throw new Error("The selected Deriv account has no valid account ID.");
+
+    const response = await fetch("https://api.derivws.com/trading/v1/options/accounts/" + encodeURIComponent(id) + "/otp", {
+      method: "POST",
+      headers: { "Authorization": "Bearer " + token, "Deriv-App-ID": CLIENT_ID }
+    });
+    const payload = await response.json();
+    if (!response.ok || !payload.data || !payload.data.url) {
+      throw new Error((payload && payload.message) || "Could not connect to the selected Deriv account.");
+    }
+
+    return await new Promise((resolve, reject) => {
+      const ws = new WebSocket(payload.data.url);
+      let finished = false;
+      const finish = (fn, value) => {
+        if (finished) return;
+        finished = true;
+        try { ws.close(); } catch (_) {}
+        fn(value);
+      };
+      ws.onerror = () => finish(reject, new Error("Deriv connection failed."));
+      ws.onopen = () => {
+        const request = {
+          proposal: 1, amount: stake, basis: "stake", contract_type: type,
+          currency: account.currency || "USD", duration: Number(duration),
+          duration_unit: "t",
+          underlying_symbol: document.getElementById("sym")?.value || "R_100"
+        };
+        if (barrier !== undefined && barrier !== null && barrier !== "") request.barrier = String(barrier);
+        ws.send(JSON.stringify(request));
+      };
+      ws.onmessage = event => {
+        let msg;
+        try { msg = JSON.parse(event.data); } catch (_) { return; }
+        if (msg.error) return finish(reject, new Error(msg.error.message || "Deriv trade failed."));
+        if (msg.msg_type === "proposal" && msg.proposal) {
+          ws.send(JSON.stringify({ buy: msg.proposal.id, price: stake }));
+        }
+        if (msg.msg_type === "buy" && msg.buy) {
+          ws.send(JSON.stringify({ proposal_open_contract: 1, contract_id: msg.buy.contract_id, subscribe: 1 }));
+        }
+        if (msg.msg_type === "proposal_open_contract" && msg.proposal_open_contract && msg.proposal_open_contract.is_sold) {
+          finish(resolve, {
+            profit: Number(msg.proposal_open_contract.profit || 0),
+            contractId: msg.proposal_open_contract.contract_id,
+            accountId: id,
+            accountType: kind
+          });
+          if (typeof window.loadAccounts === "function") setTimeout(() => window.loadAccounts(), 500);
+        }
+      };
+    });
+  };
+
+  window.trade = async function (type) {
+    const output = document.getElementById("result");
+    if (output) output.textContent = "Placing trade on " + selectedKind().toUpperCase() + "...";
+    try {
+      const amount = Number(document.getElementById("stake")?.value);
+      const duration = Number(document.getElementById("dur")?.value);
+      const result = await window.placeTrade(type, amount, duration);
+      if (output) output.textContent = (result.profit >= 0 ? "WIN +" : "LOSS ") +
+        result.profit.toFixed(2) + " " + (selectedAccount()?.currency || "USD") +
+        " · " + result.accountType.toUpperCase() + " · Contract " + result.contractId;
+    } catch (error) {
+      if (output) output.textContent = "Trade error: " + error.message;
+    }
+  };
+
+  window.digitTrade = async function () {
+    const output = document.getElementById("digResult");
+    if (output) output.textContent = "Placing digit trade on " + selectedKind().toUpperCase() + "...";
+    try {
+      const type = document.getElementById("digType")?.value;
+      const amount = Number(document.getElementById("digStake")?.value);
+      const barrier = document.getElementById("digBarrier")?.value;
+      const result = await window.placeTrade(type, amount, 1,
+        ["DIGITEVEN", "DIGITODD"].includes(type) ? undefined : barrier);
+      if (output) output.textContent = (result.profit >= 0 ? "WIN +" : "LOSS ") +
+        result.profit.toFixed(2) + " · " + result.accountType.toUpperCase() +
+        " · Contract " + result.contractId;
+    } catch (error) {
+      if (output) output.textContent = "Digit trade error: " + error.message;
+    }
+  };
+
+  window.botTrade = async function (type, amount) {
+    const duration = Number(document.getElementById("dur")?.value || 1);
+    const result = await window.placeTrade(type, amount, duration);
+    return result.profit;
+  };
+
+  if (typeof window.startBot === "function") {
+    const originalStartBot = window.startBot;
+    window.startBot = function () {
+      const log = document.getElementById("botLog");
+      if (log) log.textContent = "Bot starting on " + selectedKind().toUpperCase() + " account.";
+      return originalStartBot();
+    };
+  }
+  if (typeof window.updateHeader === "function") window.updateHeader();
+})();
+</script>
+
 <script>
 /* Reveal the finished interface only after the page's setup scripts have run. */
 (function () {
