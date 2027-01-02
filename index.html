@@ -3035,4 +3035,42 @@ setTimeout(()=>{
  fix();
  if(el)new MutationObserver(fix).observe(el,{childList:true,characterData:true,subtree:true});
 },2000);
+</script><script>
+(function(){
+ let kind=localStorage.getItem("deriv_selected_type")||"demo";
+ try{accType=kind}catch(e){}
+ function acc(){
+  let a=[];try{a=JSON.parse(localStorage.getItem("deriv_accounts")||"[]")}catch(e){}
+  if(!Array.isArray(a))a=a.accounts||[];
+  return a.find(x=>{
+   let id=String(x.account_id||x.loginid||x.id||"").toUpperCase();
+   let t=String(x.account_type||"").toLowerCase();
+   let demo=t.includes("demo")||x.is_virtual===true||/^(VRTC|DOT)/.test(id);
+   return kind==="demo"?demo:!demo;
+  });
+ }
+ function fix(){
+  let a=acc();if(!a)return;
+  let id=a.account_id||a.loginid||a.id||"";
+  let bal=Number(a.balance||0).toFixed(2)+" "+(a.currency||"USD");
+  let b=document.getElementById("balTxt");
+  if(b&&b.textContent!==bal)b.textContent=bal;
+  let p=document.getElementById("accPill");
+  let want=kind.toUpperCase()+" "+id+" · "+bal;
+  if(p&&p.textContent!==want)p.textContent=want;
+ }
+ window.setAccTab=function(t){
+  kind=t;try{accType=t}catch(e){}
+  localStorage.setItem("deriv_selected_type",t);
+  localStorage.setItem("accType",t);
+  let a=acc();
+  if(a){let id=a.account_id||a.loginid||a.id;localStorage.setItem("deriv_selected",id);localStorage.setItem("deriv_account_id",id);}
+  fix();
+ };
+ ["balTxt","accPill"].forEach(id=>{
+  let el=document.getElementById(id);
+  if(el)new MutationObserver(fix).observe(el,{childList:true,characterData:true,subtree:true});
+ });
+ fix();
+})();
 </script>
