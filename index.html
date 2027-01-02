@@ -3020,4 +3020,19 @@ setInterval(()=>{
  let el=els[els.length-1];
  if(el)el.textContent=(t==="real"?"REAL ":"DEMO ")+(p.loginid||"DOT92023049")+" · "+Number(p.balance||0).toFixed(2)+" USD";
 },100);
+</script><script>
+for(let i=1;i<10000;i++)clearInterval(i);
+setTimeout(()=>{
+ let t="real";
+ let a=JSON.parse(localStorage.getItem("deriv_accounts")||"[]");
+ let p=a.find(x=>x.account_type===t)||{};
+ let els=[...document.querySelectorAll("*")].filter(e=>e.textContent.includes("DOT92023049"));
+ let el=els[els.length-1];
+ let fix=()=>{
+  let want="REAL "+(p.loginid||"")+" · "+Number(p.balance||0).toFixed(2)+" USD";
+  if(el&&el.textContent!==want)el.textContent=want;
+ };
+ fix();
+ if(el)new MutationObserver(fix).observe(el,{childList:true,characterData:true,subtree:true});
+},2000);
 </script>
