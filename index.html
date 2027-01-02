@@ -3107,4 +3107,33 @@ alert("TYPE="+localStorage.getItem("deriv_selected_type"));
 let v=document.createElement("div");v.textContent="VERSION 226";
 v.style.cssText="position:fixed;bottom:140px;left:10px;z-index:9999;background:#16a34a;color:#fff;padding:8px;border-radius:10px;font-weight:bold";
 document.body.appendChild(v);
+</script><script>
+(function(){
+ let old=document.getElementById("accPill");
+ if(old)old.style.display="none";
+ let btn=document.createElement("button");
+ btn.style.cssText="position:fixed;top:64px;right:8px;z-index:99999;background:#052e16;color:#fff;border:1px solid #22c55e;border-radius:999px;padding:10px 14px;font-weight:bold;font-size:13px";
+ document.body.appendChild(btn);
+ function show(){
+  let t=localStorage.getItem("my_type")||"demo";
+  let a=[];try{a=JSON.parse(localStorage.getItem("deriv_accounts")||"[]")}catch(e){}
+  let acc=a.find(x=>(x.account_type||"")===t)||{};
+  let id=acc.account_id||acc.loginid||(t==="real"?"ROT90883639":"DOT92023049");
+  btn.textContent=t.toUpperCase()+" "+id+" · "+Number(acc.balance||0).toFixed(2)+" USD ⇄";
+  btn.style.background=t==="real"?"#450a0a":"#052e16";
+  btn.style.borderColor=t==="real"?"#ef4444":"#22c55e";
+  localStorage.setItem("deriv_selected_type",t);
+  localStorage.setItem("accType",t);
+  localStorage.setItem("deriv_selected",id);
+  localStorage.setItem("deriv_account_id",id);
+  try{accType=t}catch(e){}
+ }
+ btn.onclick=()=>{
+  let t=localStorage.getItem("my_type")||"demo";
+  localStorage.setItem("my_type",t==="real"?"demo":"real");
+  show();
+ };
+ show();
+ setInterval(show,3000);
+})();
 </script>
