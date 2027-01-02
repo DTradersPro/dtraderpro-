@@ -2982,3 +2982,14 @@ showTab("🏠 Dashboard");
  setInterval(lock,1000);
 })();
 </script><script>showTab("🏠 Dashboard")</script>
+<script>
+document.addEventListener("click",e=>{
+ let b=e.target.closest("*");
+ let txt=(e.target.textContent||"");
+ if(txt.includes("DOT92023049")||txt.includes("DEMO")||txt.includes("REAL")){
+  let cur=localStorage.getItem("deriv_selected_type")||"demo";
+  localStorage.setItem("deriv_selected_type",cur==="demo"?"real":"demo");
+  location.reload();
+ }
+});
+</script>
