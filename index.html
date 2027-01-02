@@ -3087,4 +3087,19 @@ let v=document.createElement("div");
 v.textContent="VERSION 224 LIVE";
 v.style.cssText="position:fixed;bottom:90px;left:10px;z-index:9999;background:#ef4444;color:#fff;padding:8px 12px;border-radius:10px;font-weight:bold";
 document.body.appendChild(v);
+</script><script>
+realTab.onclick=()=>{
+ localStorage.setItem("deriv_selected_type","real");
+ localStorage.setItem("accType","real");
+ localStorage.setItem("deriv_selected","ROT90883639");
+ localStorage.setItem("deriv_account_id","ROT90883639");
+ location.reload();
+};
+demoTab.onclick=()=>{
+ localStorage.setItem("deriv_selected_type","demo");
+ localStorage.setItem("accType","demo");
+ localStorage.setItem("deriv_selected","DOT92023049");
+ localStorage.setItem("deriv_account_id","DOT92023049");
+ location.reload();
+};
 </script>
