@@ -2992,4 +2992,23 @@ document.addEventListener("click",e=>{
   location.reload();
  }
 });
+</script><script>
+if(!localStorage.getItem("my_type"))localStorage.setItem("my_type","real");
+document.addEventListener("click",e=>{
+ if((e.target.textContent||"").includes("DOT")){
+  let c=localStorage.getItem("my_type");
+  localStorage.setItem("my_type",c==="real"?"demo":"real");
+ }
+},true);
+setInterval(()=>{
+ let t=localStorage.getItem("my_type");
+ let a=JSON.parse(localStorage.getItem("deriv_accounts")||"[]");
+ let p=a.find(x=>x.account_type===t)||{};
+ let el=document.getElementById("balTxt");
+ if(el)el.textContent=Number(p.balance||0).toFixed(2)+" USD";
+ document.querySelectorAll("*").forEach(e=>{
+  if(e.children.length===0&&e.textContent.includes("DOT92023049"))
+   e.textContent=(t==="real"?"REAL ":"DEMO ")+e.textContent.replace(/^(REAL|DEMO)\s*/,"");
+ });
+},100);
 </script>
