@@ -1981,1181 +1981,244 @@ if(ws2&&lg){
 }
 showTab("🏠 Dashboard");
 </script><script>
-let accMode="Demo";
-document.addEventListener("click",e=>{
- let t=e.target.textContent.trim();
- if(t=="Real"||t=="Demo")accMode=t;
-});
-setInterval(()=>{
- let real=document.body.textContent.match(/real\s+(ROT\w+)[\s\S]{0,80}?USD\s*([\d.]+)/i);
- let demo=document.body.textContent.match(/demo\s+(DOT\w+)[\s\S]{0,80}?USD\s*([\d.]+)/i);
- let a=accMode=="Real"?real:demo;
- if(!a)return;
- document.querySelectorAll("div").forEach(el=>{
-  if(el.children.length<4&&/USD/.test(el.textContent)&&/(DOT|ROT)\w+/.test(el.textContent)&&el.closest("#accModal")){
-   el.innerHTML=`🇺🇸 <b>USD</b> · ${a[1]} &nbsp;<b style="color:#16a34a">${Number(a[2]).toFixed(2)} USD</b>`;
-  }
- });
-},700);
-</script><div id="ws2" style="background:#07182e;border-radius:20px;padding:22px 18px;margin:14px;color:#fff">
-<p style="color:#facc15;letter-spacing:2px;font-size:13px;margin:0">DERIV TRADING WORKSPACE</p>
-<h1 style="font-size:32px;line-height:1.15;margin:12px 0">Trade smarter with<br><span style="color:#facc15">DTraderPro.</span></h1>
-<p style="color:#cbd5e1;line-height:1.6">Manual trading, automated bots, digit analysis and risk tools in one fast workspace.</p>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px">
-<div onclick="showTab('🎯 Manual Trader')" style="background:#0b2440;border:1px solid #1e3a5f;border-radius:16px;padding:16px">🎯<br><b>Manual Trader</b></div>
-<div onclick="showTab('⚙️ Auto Trades')" style="background:#0b2440;border:1px solid #1e3a5f;border-radius:16px;padding:16px">⚙️<br><b>Auto Trades</b></div>
-<div onclick="showTab('📊 Analysis Tool')" style="background:#0b2440;border:1px solid #1e3a5f;border-radius:16px;padding:16px">📊<br><b>Analysis Tool</b></div>
-<div onclick="showTab('🛒 Bot Store')" style="background:#0b2440;border:1px solid #1e3a5f;border-radius:16px;padding:16px">🛒<br><b>Bot Store</b></div>
-</div></div>
-<script>
-document.querySelectorAll("#workspace").forEach(w=>w.style.display="none");
-ticker.after(ws2);
-setInterval(()=>ws2.style.display=currentTab=="🏠 Dashboard"?"":"none",500);
-showTab("🏠 Dashboard");
-</script><script>
-setInterval(()=>{
- [...document.body.children].forEach(el=>{
-  let t=el.textContent;
-  if(t.includes("Logged in successfully")&&t.includes("QUICK ACTIONS"))
-   el.style.display=currentTab=="🏠 Dashboard"?"":"none";
- });
- document.querySelectorAll("div").forEach(el=>{
-  if(el.children.length<4&&el.textContent.trim().startsWith("🇺🇸USD·"))
-   el.style.display="none";
- });
-},500);
-</script><script>
-// workspace cards visible
-ws2.querySelectorAll("div").forEach(d=>{
- d.style.display=d.style.display=="none"?"":"";
- d.style.color="#fff";
-});
-showTab("🎯 Manual Trader");
-</script><script>
-setInterval(()=>{
- document.querySelectorAll("div").forEach(el=>{
-  let t=el.textContent.trim();
-  if(el.children.length<3&&t.includes("DEMO ROT"))el.style.display="none";
-  if(el.children.length==0&&t=="I'm")el.style.display="none";
-  if(el.children.length<4&&t.startsWith("🇺🇸USD·"))el.style.display="none";
- });
- let grid=ws2.querySelector("div[style*='grid']");
- if(grid)grid.remove();
- ws2.style.paddingBottom="22px";
-},600);
-</script><div id="acc2" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500">
-<div style="background:#fff;color:#111;margin:110px 18px;border-radius:18px;padding:22px">
-<div onclick="acc2.style.display='none'" style="text-align:right;font-size:24px">✕</div>
-<h3 style="margin:0 0 14px">Accounts</h3>
-<div id="acc2Body" style="line-height:2"></div>
-</div></div>
-<script>
-balTxt.parentNode.onclick=e=>{
- e.stopPropagation();
- let demo=document.body.textContent.match(/demo\s+(DOT\w+)[\s\S]{0,80}?USD\s*([\d.]+)/i);
- let real=document.body.textContent.match(/real\s+(ROT\w+)[\s\S]{0,80}?USD\s*([\d.]+)/i);
- acc2Body.innerHTML=
-  (demo?`🟢 <b>Demo</b> · ${demo[1]}<br><b style="color:#16a34a;font-size:20px">${Number(demo[2]).toFixed(2)} USD</b><hr>`:"")+
-  (real?`🔴 <b>Real</b> · ${real[1]}<br><b>${Number(real[2]).toFixed(2)} USD</b>`:"");
- acc2.style.display="block";
-};
-showTab("🏠 Dashboard");
-</script><script>
-function accInfo(kind){
- let box=[...document.querySelectorAll("div")].find(el=>
-  el.children.length<5&&el.textContent.includes(kind)&&
-  /(DOT|ROT)\w+/.test(el.textContent)&&el.textContent.includes("USD"));
- if(!box)return null;
- let id=box.textContent.match(/(DOT|ROT)\w+/)[0];
- let nums=box.textContent.match(/[\d]+\.[\d]{2}/g);
- return {id,bal:nums?nums[nums.length-1]:"0.00"};
-}
-balTxt.parentNode.onclick=e=>{
- e.stopPropagation();
- let demo=accInfo("demo"),real=accInfo("real");
- acc2Body.innerHTML=
-  (demo?`🟢 <b>Demo</b> · ${demo.id}<br><b style="color:#16a34a;font-size:20px">${demo.bal} USD</b><hr>`:"")+
-  (real?`🔴 <b>Real</b> · ${real.id}<br><b>${real.bal} USD</b>`:"");
- acc2.style.display="block";
-};
-</script><script>
-// hide raw code text showing at page bottom
-setInterval(()=>{
- document.querySelectorAll("div,p,pre").forEach(el=>{
-  if(el.children.length==0&&el.textContent.includes("setInterval"))
-   el.style.display="none";
- });
-},600);
-showTab("🎯 Manual Trader");
-</script><script>
-balTxt.parentNode.onclick=e=>{
- e.stopPropagation();
- let t=document.body.textContent;
- let demoId=(t.match(/DOT\d+/)||["Demo account"])[0];
- let realId=(t.match(/ROT\d+/)||["Real account"])[0];
- let demoBal=balTxt.textContent.replace(" USD","");
- acc2Body.innerHTML=
-  `🟢 <b>Demo</b> · ${demoId}<br><b style="color:#16a34a;font-size:20px">${demoBal} USD</b><hr>`+
-  `🔴 <b>Real</b> · ${realId}<br><b>0.00 USD</b>`;
- acc2.style.display="block";
-};
-</script><script>
-acc2Body.style.textAlign="left";
-acc2.querySelector("h3").style.cssText="margin:0 0 14px;color:#111;text-align:left;letter-spacing:0";
-showTab("🎯 Manual Trader");
-</script><script>
-(function(){
- let walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
- let bad=[];
- while(walk.nextNode()){
-  let t=walk.currentNode.textContent;
-  if(t.includes("setInterval")||t.includes("showTab("))
-   bad.push(walk.currentNode);
- }
- bad.forEach(n=>{
-  if(n.parentNode&&n.parentNode.tagName!="SCRIPT")
-   n.parentNode.style.display="none";
- });
-})();
-</script><div id="footer2" style="text-align:center;color:#64748b;padding:26px 14px 40px;font-size:14px">
-<b style="color:#facc15">DTraderPro</b><br>
-Trade smarter. Manage risk. Grow consistently.<br>
-<small>© 2027 DTraderPro · Not financial advice</small>
+
+<!-- DTraderPro stable account, balance and execution controller -->
+<div id="footer2" style="text-align:center;color:#64748b;padding:26px 14px 40px;font-size:14px">
+  <b style="color:#facc15">DTraderPro</b><br>
+  Trade smarter. Manage risk. Grow consistently.<br>
+  <small>© 2027 DTraderPro · Trading involves risk.</small>
 </div>
 <script>
-document.body.appendChild(footer2);
-showTab("🎯 Manual Trader");
-</script><script>
-// unhide everything part 143 hid
-document.querySelectorAll("body *").forEach(el=>{
- if(el.style.display=="none"&&el.children.length>3)
-  el.style.display="";
-});
-document.body.style.display="";
-</script><script>
-// remove only the raw code text nodes, not their parents
-(function(){
- let walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
- let bad=[];
- while(walk.nextNode()){
-  let n=walk.currentNode;
-  if(n.parentNode&&n.parentNode.tagName!="SCRIPT"&&
-     (n.textContent.includes("setInterval")||n.textContent.includes("showTab(")))
-   bad.push(n);
- }
- bad.forEach(n=>n.remove());
-})();
-showTab("🎯 Manual Trader");
-</script><script>
-let card=acc2.firstElementChild;
-card.style.cssText="background:#fff;color:#111;margin:110px auto;width:88%;box-sizing:border-box;border-radius:18px;padding:22px";
-setInterval(()=>{
- document.querySelectorAll("div,span,p").forEach(el=>{
-  if(el.children.length==0&&el.textContent.includes("hil'm"))
-   el.style.display="none";
- });
- // second nav row: only highlight on its own tab
- document.querySelectorAll("button,div").forEach(el=>{
-  let t=el.textContent.trim();
-  if(["🏠 Dashboard","🤖 Bot Builder","🛒 Bot Store"].includes(t))
-   el.style.background=t==currentTab?"#22c55e":"#fff";
- });
-},600);
-</script><script>
-showTab("🏠 Dashboard");
-</script><script>
-setInterval(()=>{
- document.querySelectorAll("div").forEach(el=>{
-  if(el.children.length<3&&el.textContent.includes("DEMO ROT"))
-   el.style.display="none";
- });
- let walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
- let bad=[];
- while(walk.nextNode()){
-  let n=walk.currentNode;
-  if(n.parentNode&&n.parentNode.tagName!="SCRIPT"&&n.textContent.includes("hil'm"))
-   bad.push(n);
- }
- bad.forEach(n=>n.remove());
-},600);
-</script><script>
-showTab("🏠 Dashboard");
-</script><script>
-setInterval(()=>{
- document.querySelectorAll("div").forEach(el=>{
-  let t=el.textContent.trim();
-  if(t.length<40&&t.includes("DEMO ROT"))el.style.display="none";
- });
- let walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
- let bad=[];
- while(walk.nextNode()){
-  let n=walk.currentNode;
-  if(n.parentNode&&n.parentNode.tagName!="SCRIPT"&&
-     n.textContent.trim().length<10&&n.textContent.includes("hil"))
-   bad.push(n);
- }
- bad.forEach(n=>n.remove());
-},600);
-</script><script>
-showTab("🏠 Dashboard");
-</script><script>
-setInterval(()=>{
- document.querySelectorAll("body *").forEach(el=>{
-  let t=el.textContent.trim();
-  if(t.length<40&&t.includes("DEMO ROT"))el.style.display="none";
-  if(t=="hihil'm"||t=="hihil’m")el.style.display="none";
- });
- let walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
- let bad=[];
- while(walk.nextNode()){
-  let n=walk.currentNode;
-  if(n.parentNode&&n.parentNode.tagName!="SCRIPT"&&n.textContent.includes("hihil"))
-   bad.push(n);
- }
- bad.forEach(n=>n.remove());
-},400);
-</script><script>
-showTab("🏠 Dashboard");
-</script><script>
-function killJunk(){
- document.querySelectorAll("body *").forEach(el=>{
-  let t=el.textContent.trim();
-  if(t.length<40&&t.includes("DEMO ROT"))el.remove();
-  if(t.startsWith("hihil"))el.remove();
- });
-}
-killJunk();
-new MutationObserver(killJunk).observe(document.body,{childList:true,subtree:true});
-</script><script>
-showTab("🏠 Dashboard");
-</script><script>
-function killText(){
- let walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
- let bad=[];
- while(walk.nextNode()){
-  let n=walk.currentNode;
-  if(n.parentNode&&n.parentNode.tagName!="SCRIPT"&&n.textContent.includes("hihil"))
-   bad.push(n);
- }
- bad.forEach(n=>n.remove());
-}
-killText();
-new MutationObserver(killText).observe(document.body,{childList:true,subtree:true});
-</script><script>
-showTab("🎯 Manual Trader");
-</script><script>
-setInterval(()=>{
- let els=[...document.querySelectorAll("body *")]
-  .filter(el=>el.textContent.includes("hihil"));
- els.sort((a,b)=>a.textContent.length-b.textContent.length);
- let el=els[0];
- if(el){
-  el.style.color="transparent";
-  el.style.fontSize="0px";
-  if(el.getBoundingClientRect().height<45)el.style.display="none";
- }
-},100);
-</script><script>
-showTab("🎯 Manual Trader");
-</script>
-<script>
-function digitCircles(){
- return [...document.querySelectorAll("div,span,button")].filter(el=>
-  /^[0-9]$/.test(el.textContent.trim())&&
-  el.getBoundingClientRect().width>25&&el.getBoundingClientRect().width<60&&
-  el.getBoundingClientRect().top<700);
-}
-let lastDigit=null;
-function moveCursor(d){
- let cs=digitCircles();
- cs.forEach(c=>{
-  let on=c.textContent.trim()==d;
-  c.style.transform=on?"scale(1.25)":"scale(1)";
-  c.style.boxShadow=on?"0 0 0 4px #facc15":"none";
-  c.style.transition="all .25s";
-  if(on)c.style.background="#2563eb",c.style.color="#fff";
- });
- lastDigit=d;
-}
-</script><script>
-let _send2=WebSocket.prototype.send;
-WebSocket.prototype.send=function(d){
- if(!this._hooked2){this._hooked2=1;
-  this.addEventListener("message",e=>{
-   let m;try{m=JSON.parse(e.data)}catch(x){return}
-   if(m.tick&&m.tick.quote)moveCursor(String(m.tick.quote).slice(-1));
-   let c=m.proposal_open_contract;
-   if(c&&c.is_sold){
-    let win=c.profit>0;
-    resultBanner.style.display="block";
-    resultBanner.style.background=win?"#dcfce7":"#fee2e2";
-    resultBanner.style.color=win?"#16a34a":"#dc2626";
-    resultBanner.textContent=(win?"🎉 WON +":"❌ LOST ")+Number(c.profit).toFixed(2)+" USD";
-    let cs=digitCircles();
-    cs.forEach(x=>{if(x.textContent.trim()==lastDigit)
-     x.style.boxShadow="0 0 0 5px "+(win?"#22c55e":"#ef4444")});
-   }
-  });
- }
- return _send2.call(this,d);
-};
-showTab("🎯 Manual Trader");
-</script><script>
-resultBanner.style.cssText="display:none;position:fixed;top:38%;left:50%;transform:translate(-50%,-50%) scale(.8);z-index:999;font-size:30px;font-weight:900;padding:28px 34px;border-radius:22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.45);transition:all .25s";
-new MutationObserver(()=>{
- if(resultBanner.textContent){
-  resultBanner.style.display="block";
-  requestAnimationFrame(()=>resultBanner.style.transform="translate(-50%,-50%) scale(1)");
-  setTimeout(()=>{
-   resultBanner.style.transform="translate(-50%,-50%) scale(.8)";
-   setTimeout(()=>{resultBanner.style.display="none";resultBanner.textContent=""},250);
-  },3500);
- }
-}).observe(resultBanner,{childList:true});
-resultBanner.onclick=()=>resultBanner.style.display="none";
-</script><script>
-showTab("🎯 Manual Trader");
-</script><div id="wonPop" style="display:none;position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);z-index:9999;font-size:32px;font-weight:900;padding:30px 36px;border-radius:24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)"></div>
-<script>
-resultBanner.style.display="none";
-new MutationObserver(()=>{
- let t=resultBanner.textContent;
- if(!t)return;
- let win=t.includes("WON");
- wonPop.textContent=t;
- wonPop.style.background=win?"#dcfce7":"#fee2e2";
- wonPop.style.color=win?"#16a34a":"#dc2626";
- wonPop.style.display="block";
- setTimeout(()=>wonPop.style.display="none",3500);
-}).observe(resultBanner,{childList:true});
-wonPop.onclick=()=>wonPop.style.display="none";
-</script><script>
-moveCursor=function(d){
- document.querySelectorAll("div,span,button").forEach(el=>{
-  if(!/^[0-9]$/.test(el.textContent.trim()))return;
-  let r=el.getBoundingClientRect();
-  if(r.width<25||r.width>65||r.height>65)return;
-  if(!el.parentNode.textContent.includes("%"))return;
-  let on=el.textContent.trim()==d;
-  el.style.transform=on?"scale(1.3)":"scale(1)";
-  el.style.boxShadow=on?"0 0 0 4px #facc15":"none";
-  el.style.transition="all .25s";
-  el.style.zIndex=on?"5":"1";
- });
- lastDigit=d;
-};
-showTab("🎯 Manual Trader");
-</script><div id="digitStats" style="display:flex;gap:10px;margin:12px">
-<div style="flex:1;background:#dcfce7;color:#166534;border-radius:14px;padding:12px;text-align:center;font-weight:800" id="mostDigit">Most: -</div>
-<div style="flex:1;background:#fee2e2;color:#991b1b;border-radius:14px;padding:12px;text-align:center;font-weight:800" id="leastDigit">Least: -</div>
-</div>
-<script>
-function updateDigitStats(){
- let data=[];
- document.querySelectorAll("div,span").forEach(el=>{
-  let m=el.textContent.trim().match(/^([0-9])\s*([\d.]+)%$/);
-  if(m)data.push({d:m[1],p:parseFloat(m[2])});
- });
- if(data.length<10)return;
- data=[...new Map(data.map(x=>[x.d,x])).values()];
- let sorted=[...data].sort((a,b)=>b.p-a.p);
- mostDigit.textContent="🔥 Most: "+sorted[0].d+" ("+sorted[0].p+"%)";
- leastDigit.textContent="❄️ Least: "+sorted[sorted.length-1].d+" ("+sorted[sorted.length-1].p+"%)";
-}
-setInterval(updateDigitStats,1000);
-</script><script>
-// put stats bar just above digit circles
-let circle=[...document.querySelectorAll("div,span")].find(el=>
- /^[0-9]$/.test(el.textContent.trim())&&el.parentNode.textContent.includes("%"));
-if(circle){
- let row=circle;
- while(row.parentNode&&row.parentNode.textContent.length<120)row=row.parentNode;
- row.parentNode.insertBefore(digitStats,row);
-}
-showTab("🎯 Manual Trader");
-</script><script>
-// dedupe tick subscriptions, keep first per symbol only
-let seenTicks=new Set();
-let _send3=WebSocket.prototype.send;
-WebSocket.prototype.send=function(d){
- try{
-  let m=JSON.parse(d);
-  if(m.ticks){
-   if(seenTicks.has(m.ticks))return;
-   seenTicks.add(m.ticks);
-  }
-  if(m.ticks_history&&m.count>=1000){
-   if(seenTicks.has("hist"+m.ticks_history))return;
-   seenTicks.add("hist"+m.ticks_history);
-  }
- }catch(e){}
- return _send3.call(this,d);
-};
-</script><script>
-let symMap={"Volatility 10 (1s)":"1HZ10V","Volatility 25 (1s)":"1HZ25V",
-"Volatility 50 (1s)":"1HZ50V","Volatility 75 (1s)":"1HZ75V",
-"Volatility 100 (1s)":"1HZ100V","Volatility 10":"R_10","Volatility 25":"R_25",
-"Volatility 50":"R_50","Volatility 75":"R_75","Volatility 100":"R_100"};
-let _send4=WebSocket.prototype.send;
-WebSocket.prototype.send=function(d){
- try{
-  let m=JSON.parse(d);
-  let label=[...document.querySelectorAll("select")].map(s=>s.value).join(" ");
-  let cur=Object.keys(symMap).find(k=>document.body.textContent.includes(k)&&label.includes(k));
-  let curSym=cur?symMap[cur]:"1HZ100V";
-  if(m.ticks&&m.ticks!=curSym)return;
-  if(m.ticks_history&&m.ticks_history!=curSym)return;
- }catch(e){}
- return _send4.call(this,d);
-};
-</script><script>
-if(window.digitStats)digitStats.style.display="none";
-let curDigit=null;
-moveCursor=function(d){curDigit=d;applyDigitStyles()};
-function applyDigitStyles(){
- let items=[];
- document.querySelectorAll("div,span").forEach(el=>{
-  let m=el.textContent.trim().match(/^([0-9])\s*([\d.]+)%$/);
-  if(m&&el.getBoundingClientRect().width<90)
-   items.push({el,d:m[1],p:parseFloat(m[2])});
- });
- if(items.length<10)return;
- let sorted=[...items].sort((a,b)=>b.p-a.p);
- let most=sorted[0].d,least=sorted[sorted.length-1].d;
- items.forEach(x=>{
-  x.el.style.transform="none";
-  x.el.style.borderRadius="50%";
-  x.el.style.transition="all .3s";
-  if(x.d==curDigit){
-   x.el.style.background="#123a5f";x.el.style.color="#fff";
-   x.el.style.boxShadow="0 0 0 3px #123a5f";
-  }else if(x.d==most){
-   x.el.style.background="#fff";x.el.style.color="#111";
-   x.el.style.boxShadow="0 0 0 4px #0d9488";
-  }else if(x.d==least){
-   x.el.style.background="#fff";x.el.style.color="#111";
-   x.el.style.boxShadow="0 0 0 4px #ef4444";
-  }else{
-   x.el.style.background="#fff";x.el.style.color="#111";
-   x.el.style.boxShadow="0 0 0 3px #e2e8f0";
-  }
- });
-}
-setInterval(applyDigitStyles,800);
-</script><script>
-showTab("🎯 Manual Trader");
-</script><script>
-// make account rows clickable
-let _oldClick=balTxt.parentNode.onclick;
-balTxt.parentNode.onclick=e=>{
- _oldClick(e);
- setTimeout(()=>{
-  acc2Body.innerHTML+=
-   `<div style="display:flex;gap:10px;margin-top:16px">
-    <button onclick="switchAccount('demo')" style="flex:1;padding:13px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-weight:800">Use Demo</button>
-    <button onclick="switchAccount('real')" style="flex:1;padding:13px;border:0;border-radius:12px;background:#dc2626;color:#fff;font-weight:800">Use Real</button>
-   </div>`;
- },50);
-};
-showTab("🎯 Manual Trader");
-</script><script>
-switchAccount=function(kind){
- let accs=JSON.parse(localStorage.getItem("deriv_accounts")||"[]");
- let pick=accs.find(a=>a.account_type==kind);
- if(!pick){alert("Account not found");return}
- localStorage.setItem("deriv_selected",pick.account_id);
- localStorage.setItem("deriv_selected_type",kind);
- location.reload();
-};
-</script><script>
-let _send6=WebSocket.prototype.send;
-WebSocket.prototype.send=function(d){
- try{
-  let m=JSON.parse(d);
-  let sel=localStorage.getItem("deriv_selected");
-  if(m.authorize&&sel){
-   m.account_id=sel;
-   d=JSON.stringify(m);
-  }
- }catch(e){}
- return _send6.call(this,d);
-};
-showTab("🎯 Manual Trader");
-</script><script>
-showTab("🏠 Dashboard");
-</script><script>
-showTab("🏠 Dashboard");
-</script><script>
-switchAccount=function(kind){
- localStorage.setItem("accType",kind);
- localStorage.removeItem("deriv_selected");
- location.reload();
-};
-</script><script>
-showTab("🏠 Dashboard");
-</script><script>
-showTab("🏠 Dashboard");
-</script><script>
-switchAccount=function(kind){
- localStorage.setItem("deriv_selected_type",kind);
- localStorage.setItem("accType",kind);
- location.reload();
-};
-</script><script>
-showTab("🏠 Dashboard");
-</script>
-<script>
-showTab("🏠 Dashboard");
-</script><script>
-showTab("🏠 Dashboard");
-</script><script>
-switchAccount=function(kind){
- let a=JSON.parse(localStorage.getItem("deriv_accounts")||"[]");
- let acc=a.find(x=>x.account_type===kind);
- if(!acc)return;
- localStorage.setItem("deriv_selected_type",kind);
- localStorage.setItem("deriv_account_id",acc.account_id);
- localStorage.setItem("accType",kind);
- location.reload();
-};
-</script><script>
-showTab("🏠 Dashboard");
-</script><script>
-switchAccount=function(kind){
- let a=JSON.parse(localStorage.getItem("deriv_accounts")||"[]");
- let acc=a.find(x=>x.account_type===kind);
- if(!acc)return;
- localStorage.setItem("deriv_selected",acc.account_id);
- localStorage.setItem("deriv_selected_type",kind);
- localStorage.setItem("deriv_account_id",acc.account_id);
- localStorage.setItem("accType",kind);
- location.reload();
-};
-</script><script>
-showTab("🏠 Dashboard");
-</script><script>
-showTab("🏠 Dashboard");
-</script><script>
-showTab("🏠 Dashboard");
-</script><script>
-showTab("🏠 Dashboard");
-</script><script>
-showTab("🏠 Dashboard");
-</script><script>
-showTab("🏠 Dashboard");
-</script>
-<script>
-/* DTraderPro account/balance integration: one selected Deriv account is the
-   single source of truth for the header, account switcher and trade routing. */
 (function () {
-  const STORAGE = {
-    token: "deriv_token",
-    accounts: "deriv_accounts",
-    type: "deriv_selected_type",
-    selected: "deriv_selected",
-    accountId: "deriv_account_id"
-  };
-  let refreshInFlight = false;
+  "use strict";
+  const STORE = { token:"deriv_token", accounts:"deriv_accounts", kind:"deriv_selected_type", selected:"deriv_selected", accountId:"deriv_account_id" };
+  const clientId = CLIENT_ID;
+  let refreshBusy = false;
+  let socket = null;
+  let botActive = false;
 
   function readAccounts() {
     try {
-      const raw = JSON.parse(localStorage.getItem(STORAGE.accounts) || "[]");
-      if (Array.isArray(raw)) return raw;
-      if (raw && Array.isArray(raw.accounts)) return raw.accounts;
-      return [];
+      const value = JSON.parse(localStorage.getItem(STORE.accounts) || "[]");
+      return Array.isArray(value) ? value : (value && Array.isArray(value.accounts) ? value.accounts : []);
     } catch (_) { return []; }
   }
-
-  function accountId(a) {
-    return String(a && (a.account_id || a.loginid || a.id) || "");
-  }
-
-  function accountKind(a) {
+  function idOf(a) { return String(a && (a.account_id || a.loginid || a.id) || ""); }
+  function kindOf(a) {
     if (!a) return "";
-    const explicit = String(a.account_type || a.type || a.account_category || "").toLowerCase();
-    if (explicit.includes("demo") || explicit.includes("virtual")) return "demo";
-    if (explicit.includes("real") || explicit.includes("live")) return "real";
-    if (a.is_virtual === true) return "demo";
-    if (a.is_virtual === false && accountId(a)) return "real";
-    const id = accountId(a).toUpperCase();
-    if (/^(VRTC|DOT)/.test(id)) return "demo";
-    if (/^(ROT|CR)/.test(id)) return "real";
+    const type = String(a.account_type || a.type || a.account_category || "").toLowerCase();
+    const id = idOf(a).toUpperCase();
+    if (type.includes("demo") || type.includes("virtual") || a.is_virtual === true || /^(DOT|VRTC)/.test(id)) return "demo";
+    if (type.includes("real") || type.includes("live") || a.is_virtual === false || /^(ROT|CR)/.test(id)) return "real";
     return "";
   }
-
-  function getSelectedKind() {
-    const stored = localStorage.getItem(STORAGE.type) || localStorage.getItem("accType") || "demo";
-    return stored === "real" ? "real" : "demo";
+  function selectedKind() {
+    return localStorage.getItem(STORE.kind) === "real" || localStorage.getItem("accType") === "real" ? "real" : "demo";
   }
-
   function findAccount(kind) {
-    const accounts = readAccounts();
-    const selectedId = localStorage.getItem(STORAGE.selected) || localStorage.getItem(STORAGE.accountId);
-    if (selectedId) {
-      const selected = accounts.find(a => accountId(a) === selectedId && accountKind(a) === kind);
-      if (selected) return selected;
-    }
-    return accounts.find(a => accountKind(a) === kind) || null;
+    const all = readAccounts();
+    const selected = localStorage.getItem(STORE.selected) || localStorage.getItem(STORE.accountId);
+    return all.find(a => kindOf(a) === kind && idOf(a) === selected) || all.find(a => kindOf(a) === kind) || null;
   }
-
   function money(a) {
     const n = Number(a && a.balance);
     return Number.isFinite(n) ? n.toFixed(2) : "—";
   }
-
-  function persistSelection(kind, account) {
-    localStorage.setItem(STORAGE.type, kind);
+  function choose(kind) {
+    if (kind !== "demo" && kind !== "real") return false;
+    const account = findAccount(kind);
+    localStorage.setItem(STORE.kind, kind);
     localStorage.setItem("accType", kind);
     if (account) {
-      const id = accountId(account);
-      if (id) {
-        localStorage.setItem(STORAGE.selected, id);
-        localStorage.setItem(STORAGE.accountId, id);
-      }
+      localStorage.setItem(STORE.selected, idOf(account));
+      localStorage.setItem(STORE.accountId, idOf(account));
     } else {
-      localStorage.removeItem(STORAGE.selected);
-      localStorage.removeItem(STORAGE.accountId);
+      localStorage.removeItem(STORE.selected);
+      localStorage.removeItem(STORE.accountId);
     }
-    try { accType = kind; } catch (_) {}
+    render();
+    return !!account;
   }
-
   function render() {
-    const kind = getSelectedKind();
+    const kind = selectedKind();
     const account = findAccount(kind);
-    const id = account ? accountId(account) : "";
+    const id = account ? idOf(account) : "";
     const currency = account && account.currency ? account.currency : "USD";
     const balance = account ? money(account) : "—";
-
-    const balanceText = document.getElementById("balTxt");
-    if (balanceText) balanceText.textContent = balance + " " + currency;
-
-    const modal = document.getElementById("modalAcc");
-    if (modal) {
-      modal.textContent = "";
-      if (account) {
-        const left = document.createElement("span");
-        left.textContent = currency + " · " + id;
-        const right = document.createElement("strong");
-        right.textContent = balance + " " + currency;
-        modal.append(left, right);
-      } else {
-        modal.textContent = kind.toUpperCase() + " account not found. Reconnect Deriv or check account access.";
-      }
-    }
-
+    const bal = document.getElementById("balTxt");
+    if (bal) bal.textContent = balance + " " + currency;
     const pill = document.getElementById("accPill");
-    if (pill) {
-      pill.textContent = account
-        ? kind.toUpperCase() + " " + id + " · " + balance + " " + currency
-        : kind.toUpperCase() + " · account unavailable";
-    }
-
+    if (pill) pill.textContent = account ? kind.toUpperCase() + " " + id + " · " + balance + " " + currency : kind.toUpperCase() + " · account unavailable";
     const mode = document.getElementById("accMode");
-    if (mode) {
-      mode.textContent = "Trading on: " + kind.toUpperCase() + (account ? " · " + id : " · account unavailable");
-      mode.style.color = kind === "real" ? "#ef4444" : "#16a34a";
-    }
-
-    const demoTab = document.getElementById("demoTab");
-    const realTab = document.getElementById("realTab");
-    if (demoTab) demoTab.style.cssText = "flex:1;padding:12px;" + (kind === "demo" ? "border-bottom:3px solid #22c55e;font-weight:bold" : "");
-    if (realTab) realTab.style.cssText = "flex:1;padding:12px;" + (kind === "real" ? "border-bottom:3px solid #ef4444;font-weight:bold" : "");
-    const demoBtn = document.getElementById("demoBtn");
-    const realBtn = document.getElementById("realBtn");
-    if (demoBtn) demoBtn.style.background = kind === "demo" ? "#22c55e" : "#334155";
-    if (realBtn) realBtn.style.background = kind === "real" ? "#ef4444" : "#334155";
-
-    if (typeof updateHeader === "function" && updateHeader !== render) {
-      // Header is rendered above from the same selected account.
-    }
+    if (mode) mode.textContent = "Trading on: " + kind.toUpperCase() + (account ? " · " + id : " · account unavailable");
+    const modal = document.getElementById("modalAcc");
+    if (modal) modal.textContent = account ? kind.toUpperCase() + " · " + id + " · " + balance + " " + currency : kind.toUpperCase() + " account not found. Reconnect Deriv.";
+    const real = document.getElementById("realTab"), demo = document.getElementById("demoTab");
+    if (real) real.style.borderBottom = kind === "real" ? "3px solid #ef4444" : "";
+    if (demo) demo.style.borderBottom = kind === "demo" ? "3px solid #22c55e" : "";
+    document.querySelectorAll("h3").forEach(h => {
+      const t = h.textContent || "";
+      if (t.includes("MANUAL TRADER")) h.textContent = "🎛️ MANUAL TRADER (" + kind.toUpperCase() + ")";
+    });
   }
-
   window.getAccs = readAccounts;
-  window.findAcc = findAccount;
-  window.myAccount = function () { return findAccount(getSelectedKind()); };
+  window.myAccount = () => findAccount(selectedKind());
   window.getSelectedDerivAccount = window.myAccount;
-
-  window.setAccTab = function (kind) {
-    if (kind !== "demo" && kind !== "real") return;
-    const account = findAccount(kind);
-    persistSelection(kind, account);
-    render();
-  };
-
-  window.switchAccount = function (kind) {
-    if (kind !== "demo" && kind !== "real") return;
-    const account = findAccount(kind);
-    if (!account) {
-      alert("No " + kind.toUpperCase() + " Deriv account is available. Refresh accounts or reconnect.");
-      return;
+  window.setAccTab = choose;
+  window.switchAccount = function(kind) {
+    if (!choose(kind)) {
+      const out = document.getElementById("accounts");
+      if (out) out.textContent = "No " + kind.toUpperCase() + " account was returned by Deriv. Refresh or reconnect.";
     }
-    if (kind === "real" && !confirm("You are switching to REAL funds. Your REAL balance is currently 0.00 USD. Continue only if you understand this account has no funds.")) return;
-    persistSelection(kind, account);
-    render();
   };
-
-  window.setAcc = function (kind) {
-    if (kind === "real" && !confirm("REAL account selected. Your REAL balance is 0.00 USD. Continue?")) return;
-    if (kind !== "demo" && kind !== "real") return;
-    const account = findAccount(kind);
-    if (!account) {
-      alert("No " + kind.toUpperCase() + " account found. Please reconnect Deriv.");
-      return;
-    }
-    persistSelection(kind, account);
-    render();
-  };
-
+  window.setAcc = window.switchAccount;
   window.updateHeader = render;
 
-  window.loadAccounts = async function () {
-    const token = localStorage.getItem(STORAGE.token);
-    if (!token) { render(); return; }
-    if (refreshInFlight) return;
-    refreshInFlight = true;
+  window.loadAccounts = async function() {
+    const token = localStorage.getItem(STORE.token);
+    if (!token || refreshBusy) { render(); return; }
+    refreshBusy = true;
     try {
       const response = await fetch("https://api.derivws.com/trading/v1/options/accounts", {
-        method: "GET",
-        cache: "no-store",
-        headers: {
-          "Authorization": "Bearer " + token,
-          "Deriv-App-ID": CLIENT_ID
-        }
+        method:"GET", cache:"no-store",
+        headers:{"Authorization":"Bearer " + token, "Deriv-App-ID":clientId}
       });
       const payload = await response.json();
-      if (!response.ok) throw new Error((payload && payload.message) || ("HTTP " + response.status));
-      let list = payload && (payload.data || payload.accounts);
-      if (!Array.isArray(list) && list && Array.isArray(list.accounts)) list = list.accounts;
-      if (!Array.isArray(list)) throw new Error("Deriv returned an unexpected accounts response.");
-      localStorage.setItem(STORAGE.accounts, JSON.stringify(list));
-
-      const kind = getSelectedKind();
-      const selected = findAccount(kind);
-      if (selected) persistSelection(kind, selected);
-      render();
-
-      const accountBox = document.getElementById("accounts");
-      if (accountBox) {
-        accountBox.textContent = list.length
-          ? "Deriv accounts connected · balances synced"
-          : "No Deriv accounts were returned for this login.";
+      if (!response.ok) throw new Error(payload.message || ("HTTP " + response.status));
+      let list = payload.data || payload.accounts;
+      if (list && !Array.isArray(list) && Array.isArray(list.accounts)) list = list.accounts;
+      if (!Array.isArray(list)) throw new Error("Unexpected Deriv accounts response.");
+      localStorage.setItem(STORE.accounts, JSON.stringify(list));
+      const kind = selectedKind();
+      const active = findAccount(kind);
+      if (active) {
+        localStorage.setItem(STORE.selected, idOf(active));
+        localStorage.setItem(STORE.accountId, idOf(active));
+      } else {
+        localStorage.removeItem(STORE.selected);
+        localStorage.removeItem(STORE.accountId);
       }
-    } catch (error) {
       render();
-      const accountBox = document.getElementById("accounts");
-      if (accountBox) accountBox.textContent = "Balance sync failed: " + error.message;
-    } finally {
-      refreshInFlight = false;
-    }
+      const box = document.getElementById("accounts");
+      if (box) box.textContent = list.length ? "Deriv accounts connected · balances synced" : "No accounts returned by Deriv.";
+    } catch (error) {
+      const box = document.getElementById("accounts");
+      if (box) box.textContent = "Account refresh failed: " + error.message;
+      render();
+    } finally { refreshBusy = false; }
   };
 
-  // Use the selected account only. Never fall back to the other account or
-  // copy the demo balance into the real account display.
-  const initialKind = getSelectedKind();
-  persistSelection(initialKind, findAccount(initialKind));
-  render();
-  if (localStorage.getItem(STORAGE.token)) window.loadAccounts();
-  window.setInterval(function () {
-    if (localStorage.getItem(STORAGE.token)) window.loadAccounts();
-  }, 15000);
-})();
-
-  // All order helpers resolve the active account at the moment of execution.
-  // Do not allow a missing REAL account to fall back to DEMO (or vice versa).
-  window.placeTrade = async function(type, amount, duration, barrier) {
-    const account = window.myAccount();
-    if (!account) throw new Error("No " + getSelectedKind().toUpperCase() + " account is available. Reconnect Deriv.");
-    const token = localStorage.getItem(STORAGE.token);
+  async function openTradeSocket(account, stake, contractType, duration, barrier) {
+    const token = localStorage.getItem(STORE.token);
     if (!token) throw new Error("Connect your Deriv account first.");
-    if (getSelectedKind() === "real" && Number(account.balance || 0) <= 0) {
-      throw new Error("Your REAL Deriv balance is 0.00. Fund the account before placing a REAL trade.");
-    }
-    const response = await fetch("https://api.derivws.com/trading/v1/options/accounts/" + encodeURIComponent(accountId(account)) + "/otp", {
-      method: "POST",
-      headers: {"Authorization":"Bearer " + token, "Deriv-App-ID": CLIENT_ID}
-    });
-    const payload = await response.json();
-    if (!response.ok || !payload.data || !payload.data.url) throw new Error(payload.message || "Could not open the selected Deriv account session.");
-    return await new Promise((resolve,reject) => {
-      const ws = new WebSocket(payload.data.url);
-      let settled = false;
-      const finish = (fn,value) => { if (settled) return; settled=true; try{ws.close();}catch(_){} fn(value); };
-      ws.onerror = () => finish(reject,new Error("Deriv connection failed."));
-      ws.onopen = () => {
-        const req = {proposal:1,amount:Number(amount),basis:"stake",contract_type:type,currency:account.currency || "USD",duration:Number(duration),duration_unit:"t",underlying_symbol:document.getElementById("sym")?.value || "R_100"};
-        if (barrier !== undefined) req.barrier=String(barrier);
-        ws.send(JSON.stringify(req));
-      };
-      ws.onmessage = event => {
-        let msg; try {msg=JSON.parse(event.data);} catch(_) {return;}
-        if (msg.error) return finish(reject,new Error(msg.error.message || "Deriv trade error."));
-        if (msg.msg_type==="proposal" && msg.proposal) ws.send(JSON.stringify({buy:msg.proposal.id,price:Number(amount)}));
-        if (msg.msg_type==="buy" && msg.buy) ws.send(JSON.stringify({proposal_open_contract:1,contract_id:msg.buy.contract_id,subscribe:1}));
-        if (msg.msg_type==="proposal_open_contract" && msg.proposal_open_contract && msg.proposal_open_contract.is_sold) {
-          finish(resolve,Number(msg.proposal_open_contract.profit));
-          setTimeout(()=>window.loadAccounts(),500);
-        }
-      };
-    });
-  };
-  window.botTrade = function(type, amount) { return window.placeTrade(type,amount,Number(document.getElementById("dur")?.value || 1)); };
-</script>
-
-
-<style>
-/* Hide the duplicate flag/balance control while retaining its backing element for legacy refresh code. */
-#balBtn { display:none !important; }
-</style>
-<script>
-/* Route every order through the currently selected Deriv account. */
-(function () {
-  function selectedKind() {
-    return localStorage.getItem("deriv_selected_type") || localStorage.getItem("accType") || "demo";
-  }
-  function selectedAccount() {
-    let list = [];
-    try { list = JSON.parse(localStorage.getItem("deriv_accounts") || "[]"); } catch (_) {}
-    if (!Array.isArray(list)) list = list && Array.isArray(list.accounts) ? list.accounts : [];
     const kind = selectedKind();
-    return list.find(a => {
-      const id = String(a.account_id || a.loginid || a.id || "").toUpperCase();
-      const t = String(a.account_type || a.type || "").toLowerCase();
-      const demo = t.includes("demo") || t.includes("virtual") || a.is_virtual === true || /^(VRTC|DOT)/.test(id);
-      return kind === "demo" ? demo : !demo;
-    }) || (typeof window.myAccount === "function" ? window.myAccount() : null);
-  }
-
-  window.placeTrade = async function (type, amount, duration, barrier) {
-    const kind = selectedKind();
-    const account = selectedAccount();
-    if (!account) throw new Error("No " + kind.toUpperCase() + " Deriv account is available. Reconnect or refresh accounts.");
-    const token = localStorage.getItem("deriv_token");
-    if (!token) throw new Error("Connect your Deriv account first.");
-    const stake = Number(amount);
-    if (!Number.isFinite(stake) || stake <= 0) throw new Error("Enter a valid stake amount.");
-    if (kind === "real" && Number(account.balance || 0) <= 0) {
-      throw new Error("Your REAL Deriv balance is 0.00. Fund the account before placing a REAL trade.");
-    }
-    const id = String(account.account_id || account.loginid || account.id || "");
-    if (!id) throw new Error("The selected Deriv account has no valid account ID.");
-
-    const response = await fetch("https://api.derivws.com/trading/v1/options/accounts/" + encodeURIComponent(id) + "/otp", {
-      method: "POST",
-      headers: { "Authorization": "Bearer " + token, "Deriv-App-ID": CLIENT_ID }
+    if (!account) throw new Error("No " + kind.toUpperCase() + " account is available.");
+    if (kind === "real" && !(Number(account.balance) > 0)) throw new Error("Your REAL Deriv balance is 0.00. Fund it before placing a real trade.");
+    if (!Number.isFinite(stake) || stake <= 0) throw new Error("Enter a valid stake.");
+    if (!Number.isFinite(duration) || duration < 1) throw new Error("Enter a valid duration.");
+    const otpResponse = await fetch("https://api.derivws.com/trading/v1/options/accounts/" + encodeURIComponent(idOf(account)) + "/otp", {
+      method:"POST", headers:{"Authorization":"Bearer " + token, "Deriv-App-ID":clientId}
     });
-    const payload = await response.json();
-    if (!response.ok || !payload.data || !payload.data.url) {
-      throw new Error((payload && payload.message) || "Could not connect to the selected Deriv account.");
-    }
-
+    const otp = await otpResponse.json();
+    if (!otpResponse.ok || !otp.data || !otp.data.url) throw new Error(otp.message || "Could not open the selected Deriv account session.");
     return await new Promise((resolve, reject) => {
-      const ws = new WebSocket(payload.data.url);
-      let finished = false;
-      const finish = (fn, value) => {
-        if (finished) return;
-        finished = true;
-        try { ws.close(); } catch (_) {}
-        fn(value);
-      };
-      ws.onerror = () => finish(reject, new Error("Deriv connection failed."));
+      const ws = new WebSocket(otp.data.url);
+      let finished = false, bought = false;
+      const finish = (fn, value) => { if (finished) return; finished = true; try { ws.close(); } catch (_) {} fn(value); };
+      const timeout = setTimeout(() => finish(reject, new Error("Deriv trade timed out. Check open positions before retrying.")), 45000);
+      const done = (fn, value) => { clearTimeout(timeout); finish(fn, value); };
+      ws.onerror = () => done(reject, new Error("Deriv trading connection failed."));
       ws.onopen = () => {
-        const request = {
-          proposal: 1, amount: stake, basis: "stake", contract_type: type,
-          currency: account.currency || "USD", duration: Number(duration),
-          duration_unit: "t",
-          underlying_symbol: document.getElementById("sym")?.value || "R_100"
-        };
+        const request = {proposal:1, amount:stake, basis:"stake", contract_type:contractType, currency:account.currency || "USD", duration:duration, duration_unit:"t", underlying_symbol:document.getElementById("sym")?.value || "R_100"};
         if (barrier !== undefined && barrier !== null && barrier !== "") request.barrier = String(barrier);
         ws.send(JSON.stringify(request));
       };
       ws.onmessage = event => {
-        let msg;
-        try { msg = JSON.parse(event.data); } catch (_) { return; }
-        if (msg.error) return finish(reject, new Error(msg.error.message || "Deriv trade failed."));
-        if (msg.msg_type === "proposal" && msg.proposal) {
-          ws.send(JSON.stringify({ buy: msg.proposal.id, price: stake }));
-        }
-        if (msg.msg_type === "buy" && msg.buy) {
-          ws.send(JSON.stringify({ proposal_open_contract: 1, contract_id: msg.buy.contract_id, subscribe: 1 }));
-        }
-        if (msg.msg_type === "proposal_open_contract" && msg.proposal_open_contract && msg.proposal_open_contract.is_sold) {
-          finish(resolve, {
-            profit: Number(msg.proposal_open_contract.profit || 0),
-            contractId: msg.proposal_open_contract.contract_id,
-            accountId: id,
-            accountType: kind
-          });
-          if (typeof window.loadAccounts === "function") setTimeout(() => window.loadAccounts(), 500);
+        let msg; try { msg = JSON.parse(event.data); } catch (_) { return; }
+        if (msg.error) return done(reject, new Error(msg.error.message || "Deriv rejected the trade."));
+        if (msg.msg_type === "proposal" && msg.proposal && !bought) {
+          bought = true;
+          ws.send(JSON.stringify({buy:msg.proposal.id, price:stake}));
+        } else if (msg.msg_type === "buy" && msg.buy) {
+          ws.send(JSON.stringify({proposal_open_contract:1, contract_id:msg.buy.contract_id, subscribe:1}));
+        } else if (msg.msg_type === "proposal_open_contract" && msg.proposal_open_contract && msg.proposal_open_contract.is_sold) {
+          const c = msg.proposal_open_contract;
+          done(resolve, {profit:Number(c.profit || 0), contractId:c.contract_id, accountType:kind, accountId:idOf(account)});
+          setTimeout(() => window.loadAccounts(), 700);
         }
       };
     });
+  }
+  window.placeTrade = async function(type, amount, duration, barrier) {
+    return openTradeSocket(window.myAccount(), Number(amount), type, Number(duration), barrier);
   };
-
-  window.trade = async function (type) {
+  window.trade = async function(type) {
     const output = document.getElementById("result");
-    if (output) output.textContent = "Placing trade on " + selectedKind().toUpperCase() + "...";
+    if (output) output.textContent = "Preparing " + selectedKind().toUpperCase() + " trade…";
     try {
-      const amount = Number(document.getElementById("stake")?.value);
-      const duration = Number(document.getElementById("dur")?.value);
-      const result = await window.placeTrade(type, amount, duration);
-      if (output) output.textContent = (result.profit >= 0 ? "WIN +" : "LOSS ") +
-        result.profit.toFixed(2) + " " + (selectedAccount()?.currency || "USD") +
-        " · " + result.accountType.toUpperCase() + " · Contract " + result.contractId;
-    } catch (error) {
-      if (output) output.textContent = "Trade error: " + error.message;
-    }
+      const result = await window.placeTrade(type, Number(document.getElementById("stake")?.value), Number(document.getElementById("dur")?.value));
+      if (output) output.textContent = (result.profit >= 0 ? "WIN +" : "LOSS ") + result.profit.toFixed(2) + " · " + result.accountType.toUpperCase() + " · Contract " + result.contractId;
+    } catch (error) { if (output) output.textContent = "Trade error: " + error.message; }
   };
-
-  window.digitTrade = async function () {
+  window.digitTrade = async function() {
     const output = document.getElementById("digResult");
-    if (output) output.textContent = "Placing digit trade on " + selectedKind().toUpperCase() + "...";
     try {
       const type = document.getElementById("digType")?.value;
-      const amount = Number(document.getElementById("digStake")?.value);
+      const stake = Number(document.getElementById("digStake")?.value);
       const barrier = document.getElementById("digBarrier")?.value;
-      const result = await window.placeTrade(type, amount, 1,
-        ["DIGITEVEN", "DIGITODD"].includes(type) ? undefined : barrier);
-      if (output) output.textContent = (result.profit >= 0 ? "WIN +" : "LOSS ") +
-        result.profit.toFixed(2) + " · " + result.accountType.toUpperCase() +
-        " · Contract " + result.contractId;
-    } catch (error) {
-      if (output) output.textContent = "Digit trade error: " + error.message;
-    }
+      const result = await window.placeTrade(type, stake, 1, ["DIGITEVEN","DIGITODD"].includes(type) ? undefined : barrier);
+      if (output) output.textContent = (result.profit >= 0 ? "WIN +" : "LOSS ") + result.profit.toFixed(2) + " · " + result.accountType.toUpperCase() + " · Contract " + result.contractId;
+    } catch (error) { if (output) output.textContent = "Digit trade error: " + error.message; }
   };
-
-  window.botTrade = async function (type, amount) {
+  window.botTrade = async function(type, amount) {
     const duration = Number(document.getElementById("dur")?.value || 1);
-    const result = await window.placeTrade(type, amount, duration);
+    const result = await window.placeTrade(type, Number(amount), duration);
     return result.profit;
   };
-
-  if (typeof window.startBot === "function") {
-    const originalStartBot = window.startBot;
-    window.startBot = function () {
-      const log = document.getElementById("botLog");
-      if (log) log.textContent = "Bot starting on " + selectedKind().toUpperCase() + " account.";
-      return originalStartBot();
-    };
-  }
-  function refreshTradingModeLabels() {
-    const label = selectedKind().toUpperCase();
-    document.querySelectorAll("h3").forEach(h => {
-      const t = h.textContent || "";
-      if (t.includes("MANUAL TRADER")) h.textContent = "🎛️ MANUAL TRADER (" + label + ")";
-      if (t.includes("DIGITS TRADER")) h.textContent = "🔢 DIGITS TRADER (" + label + ")";
-    });
-    const mode = document.getElementById("accMode");
-    if (mode) mode.textContent = "Trading on: " + label;
-  }
-  if (typeof window.setAccTab === "function") {
-    const originalSetAccTab = window.setAccTab;
-    window.setAccTab = function (type) {
-      const result = originalSetAccTab(type);
-      setTimeout(refreshTradingModeLabels, 0);
-      return result;
-    };
-  }
-  refreshTradingModeLabels();
-  if (typeof window.updateHeader === "function") window.updateHeader();
-})();
-</script>
-
-<script>
-/* Reveal the finished interface only after the page's setup scripts have run. */
-(function () {
-  const splash = document.getElementById("splash");
-  document.body.classList.add("app-ready");
-  if (splash) splash.remove();
-})();
-</script><script>
-(function(){
- let lock=()=>{
-  let t=localStorage.getItem("deriv_selected_type")||"demo";
-  let a=JSON.parse(localStorage.getItem("deriv_accounts")||"[]");
-  let p=a.find(x=>x.account_type===t)||{};
-  let bal=Number(p.balance||0).toFixed(2)+" USD";
-  let el=document.getElementById("balTxt");
-  if(el&&el.textContent!==bal)el.textContent=bal;
- };
- lock();
- new MutationObserver(lock).observe(document.getElementById("balTxt"),{childList:true,characterData:true,subtree:true});
- setInterval(lock,1000);
-})();
-</script><script>showTab("🏠 Dashboard")</script>
-<script>
-document.addEventListener("click",e=>{
- let b=e.target.closest("*");
- let txt=(e.target.textContent||"");
- if(txt.includes("DOT92023049")||txt.includes("DEMO")||txt.includes("REAL")){
-  let cur=localStorage.getItem("deriv_selected_type")||"demo";
-  localStorage.setItem("deriv_selected_type",cur==="demo"?"real":"demo");
-  location.reload();
- }
-});
-</script><script>
-if(!localStorage.getItem("my_type"))localStorage.setItem("my_type","real");
-document.addEventListener("click",e=>{
- if((e.target.textContent||"").includes("DOT")){
-  let c=localStorage.getItem("my_type");
-  localStorage.setItem("my_type",c==="real"?"demo":"real");
- }
-},true);
-setInterval(()=>{
- let t=localStorage.getItem("my_type");
- let a=JSON.parse(localStorage.getItem("deriv_accounts")||"[]");
- let p=a.find(x=>x.account_type===t)||{};
- let el=document.getElementById("balTxt");
- if(el)el.textContent=Number(p.balance||0).toFixed(2)+" USD";
- document.querySelectorAll("*").forEach(e=>{
-  if(e.children.length===0&&e.textContent.includes("DOT92023049"))
-   e.textContent=(t==="real"?"REAL ":"DEMO ")+e.textContent.replace(/^(REAL|DEMO)\s*/,"");
- });
-},100);
-</script><script>
-setInterval(()=>{
- let t=localStorage.getItem("my_type")||"real";
- let a=JSON.parse(localStorage.getItem("deriv_accounts")||"[]");
- let p=a.find(x=>x.account_type===t)||a[0]||{};
- let els=[...document.querySelectorAll("*")].filter(e=>e.textContent.includes("DOT92023049")||e.textContent.includes("7418"));
- let el=els[els.length-1];
- if(el)el.textContent=(t==="real"?"REAL ":"DEMO ")+(p.loginid||"DOT92023049")+" · "+Number(p.balance||0).toFixed(2)+" USD";
-},100);
-</script><script>
-for(let i=1;i<10000;i++)clearInterval(i);
-setTimeout(()=>{
- let t="real";
- let a=JSON.parse(localStorage.getItem("deriv_accounts")||"[]");
- let p=a.find(x=>x.account_type===t)||{};
- let els=[...document.querySelectorAll("*")].filter(e=>e.textContent.includes("DOT92023049"));
- let el=els[els.length-1];
- let fix=()=>{
-  let want="REAL "+(p.loginid||"")+" · "+Number(p.balance||0).toFixed(2)+" USD";
-  if(el&&el.textContent!==want)el.textContent=want;
- };
- fix();
- if(el)new MutationObserver(fix).observe(el,{childList:true,characterData:true,subtree:true});
-},2000);
-</script><script>
-(function(){
- let kind=localStorage.getItem("deriv_selected_type")||"demo";
- try{accType=kind}catch(e){}
- function acc(){
-  let a=[];try{a=JSON.parse(localStorage.getItem("deriv_accounts")||"[]")}catch(e){}
-  if(!Array.isArray(a))a=a.accounts||[];
-  return a.find(x=>{
-   let id=String(x.account_id||x.loginid||x.id||"").toUpperCase();
-   let t=String(x.account_type||"").toLowerCase();
-   let demo=t.includes("demo")||x.is_virtual===true||/^(VRTC|DOT)/.test(id);
-   return kind==="demo"?demo:!demo;
-  });
- }
- function fix(){
-  let a=acc();if(!a)return;
-  let id=a.account_id||a.loginid||a.id||"";
-  let bal=Number(a.balance||0).toFixed(2)+" "+(a.currency||"USD");
-  let b=document.getElementById("balTxt");
-  if(b&&b.textContent!==bal)b.textContent=bal;
-  let p=document.getElementById("accPill");
-  let want=kind.toUpperCase()+" "+id+" · "+bal;
-  if(p&&p.textContent!==want)p.textContent=want;
- }
- window.setAccTab=function(t){
-  kind=t;try{accType=t}catch(e){}
-  localStorage.setItem("deriv_selected_type",t);
-  localStorage.setItem("accType",t);
-  let a=acc();
-  if(a){let id=a.account_id||a.loginid||a.id;localStorage.setItem("deriv_selected",id);localStorage.setItem("deriv_account_id",id);}
-  fix();
- };
- ["balTxt","accPill"].forEach(id=>{
-  let el=document.getElementById(id);
-  if(el)new MutationObserver(fix).observe(el,{childList:true,characterData:true,subtree:true});
- });
- fix();
-})();
-</script><script>
-accPill.onclick=()=>{accModal.style.display="flex"};
-realTab.onclick=()=>{setAccTab("real");accModal.style.display="none"};
-demoTab.onclick=()=>{setAccTab("demo");accModal.style.display="none"};
-</script><script>
-realTab.onclick=()=>{
- let a=JSON.parse(localStorage.getItem("deriv_accounts")||"[]");
- alert(JSON.stringify(a.map(x=>[x.account_id||x.loginid,x.account_type,x.is_virtual,x.balance])));
-};
-</script><script>
-let v=document.createElement("div");
-v.textContent="VERSION 224 LIVE";
-v.style.cssText="position:fixed;bottom:90px;left:10px;z-index:9999;background:#ef4444;color:#fff;padding:8px 12px;border-radius:10px;font-weight:bold";
-document.body.appendChild(v);
-</script><script>
-realTab.onclick=()=>{
- localStorage.setItem("deriv_selected_type","real");
- localStorage.setItem("accType","real");
- localStorage.setItem("deriv_selected","ROT90883639");
- localStorage.setItem("deriv_account_id","ROT90883639");
- location.reload();
-};
-demoTab.onclick=()=>{
- localStorage.setItem("deriv_selected_type","demo");
- localStorage.setItem("accType","demo");
- localStorage.setItem("deriv_selected","DOT92023049");
- localStorage.setItem("deriv_account_id","DOT92023049");
- location.reload();
-};
-</script><script>
-alert("TYPE="+localStorage.getItem("deriv_selected_type"));
-let v=document.createElement("div");v.textContent="VERSION 226";
-v.style.cssText="position:fixed;bottom:140px;left:10px;z-index:9999;background:#16a34a;color:#fff;padding:8px;border-radius:10px;font-weight:bold";
-document.body.appendChild(v);
-</script><script>
-(function(){
- let old=document.getElementById("accPill");
- if(old)old.style.display="none";
- let btn=document.createElement("button");
- btn.style.cssText="position:fixed;top:64px;right:8px;z-index:99999;background:#052e16;color:#fff;border:1px solid #22c55e;border-radius:999px;padding:10px 14px;font-weight:bold;font-size:13px";
- document.body.appendChild(btn);
- function show(){
-  let t=localStorage.getItem("my_type")||"demo";
-  let a=[];try{a=JSON.parse(localStorage.getItem("deriv_accounts")||"[]")}catch(e){}
-  let acc=a.find(x=>(x.account_type||"")===t)||{};
-  let id=acc.account_id||acc.loginid||(t==="real"?"ROT90883639":"DOT92023049");
-  btn.textContent=t.toUpperCase()+" "+id+" · "+Number(acc.balance||0).toFixed(2)+" USD ⇄";
-  btn.style.background=t==="real"?"#450a0a":"#052e16";
-  btn.style.borderColor=t==="real"?"#ef4444":"#22c55e";
-  localStorage.setItem("deriv_selected_type",t);
-  localStorage.setItem("accType",t);
-  localStorage.setItem("deriv_selected",id);
-  localStorage.setItem("deriv_account_id",id);
-  try{accType=t}catch(e){}
- }
- btn.onclick=()=>{
-  let t=localStorage.getItem("my_type")||"demo";
-  localStorage.setItem("my_type",t==="real"?"demo":"real");
-  show();
- };
- show();
- setInterval(show,3000);
-})();
-</script><script>
-(function(){
- document.querySelectorAll("div").forEach(e=>{if(e.textContent.includes("VERSION 22"))e.remove()});
- let syms=["R_10","R_25","R_50","R_75","R_100","1HZ10V","1HZ100V"];
- function connect(){
-  let ws=new WebSocket("wss://api.derivws.com/trading/v1/options/ws/public?app_id=359BukYEa2tc3zeTLYCA1");
-  ws.onopen=()=>syms.forEach(s=>ws.send(JSON.stringify({ticks:s,subscribe:1})));
-  ws.onmessage=e=>{
-   let m=JSON.parse(e.data);
-   if(m.tick){
-    let el=document.getElementById("tk_"+m.tick.symbol);
-    if(el)el.textContent=Number(m.tick.quote).toFixed(2);
-    let sel=document.getElementById("sym");
-    let p=document.getElementById("price");
-    if(sel&&p&&m.tick.symbol===sel.value)p.textContent=Number(m.tick.quote).toFixed(2);
-   }
-   if(m.error)console.log(m.error.message);
+  window.startBot = async function() {
+    if (botActive) return;
+    const output = document.getElementById("botLog");
+    const stake = Number(document.getElementById("botStake")?.value || 1);
+    const target = Number(document.getElementById("botTP")?.value || 0);
+    const stop = Number(document.getElementById("botSL")?.value || 0);
+    if (!(stake > 0) || !(target > 0) || !(stop > 0)) { if (output) output.textContent = "Enter a positive stake, take-profit and stop-loss."; return; }
+    botActive = true;
+    let total = 0, count = 0;
+    if (output) output.textContent = "Bot started · " + selectedKind().toUpperCase() + " · fixed stake (no martingale)";
+    while (botActive) {
+      count++;
+      try {
+        const profit = await window.botTrade(document.getElementById("botType")?.value || "CALL", stake);
+        total += profit;
+        if (output) output.textContent += "\nTrade " + count + ": " + (profit >= 0 ? "+" : "") + profit.toFixed(2) + " · session " + total.toFixed(2);
+        if (total >= target || total <= -stop) {
+          if (output) output.textContent += total >= target ? "\nTake-profit limit reached." : "\nStop-loss limit reached.";
+          break;
+        }
+      } catch (error) { if (output) output.textContent += "\nStopped: " + error.message; break; }
+    }
+    botActive = false;
+    if (output) output.textContent += "\nBot stopped.";
   };
-  ws.onclose=()=>setTimeout(connect,3000);
- }
- connect();
+  window.stopBot = function() { botActive = false; };
+
+  const pill = document.getElementById("accPill");
+  if (pill) pill.addEventListener("click", () => {
+    const modal = document.getElementById("accModal");
+    if (modal) modal.style.display = "flex";
+  });
+  ["realTab","realBtn"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("click", () => { choose("real"); const modal=document.getElementById("accModal"); if(modal) modal.style.display="none"; });
+  });
+  ["demoTab","demoBtn"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("click", () => { choose("demo"); const modal=document.getElementById("accModal"); if(modal) modal.style.display="none"; });
+  });
+  render();
+  if (localStorage.getItem(STORE.token)) window.loadAccounts();
+  window.setInterval(() => { if (localStorage.getItem(STORE.token)) window.loadAccounts(); }, 20000);
 })();
 </script>
+<script>showTab("🏠 Dashboard");</script>
+</body></html>
