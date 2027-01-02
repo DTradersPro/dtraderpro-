@@ -3136,4 +3136,26 @@ document.body.appendChild(v);
  show();
  setInterval(show,3000);
 })();
+</script><script>
+(function(){
+ document.querySelectorAll("div").forEach(e=>{if(e.textContent.includes("VERSION 22"))e.remove()});
+ let syms=["R_10","R_25","R_50","R_75","R_100","1HZ10V","1HZ100V"];
+ function connect(){
+  let ws=new WebSocket("wss://api.derivws.com/trading/v1/options/ws/public?app_id=359BukYEa2tc3zeTLYCA1");
+  ws.onopen=()=>syms.forEach(s=>ws.send(JSON.stringify({ticks:s,subscribe:1})));
+  ws.onmessage=e=>{
+   let m=JSON.parse(e.data);
+   if(m.tick){
+    let el=document.getElementById("tk_"+m.tick.symbol);
+    if(el)el.textContent=Number(m.tick.quote).toFixed(2);
+    let sel=document.getElementById("sym");
+    let p=document.getElementById("price");
+    if(sel&&p&&m.tick.symbol===sel.value)p.textContent=Number(m.tick.quote).toFixed(2);
+   }
+   if(m.error)console.log(m.error.message);
+  };
+  ws.onclose=()=>setTimeout(connect,3000);
+ }
+ connect();
+})();
 </script>
