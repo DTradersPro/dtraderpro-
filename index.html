@@ -2967,4 +2967,18 @@ showTab("🏠 Dashboard");
   document.body.classList.add("app-ready");
   if (splash) splash.remove();
 })();
-</script>
+</script><script>
+(function(){
+ let lock=()=>{
+  let t=localStorage.getItem("deriv_selected_type")||"demo";
+  let a=JSON.parse(localStorage.getItem("deriv_accounts")||"[]");
+  let p=a.find(x=>x.account_type===t)||{};
+  let bal=Number(p.balance||0).toFixed(2)+" USD";
+  let el=document.getElementById("balTxt");
+  if(el&&el.textContent!==bal)el.textContent=bal;
+ };
+ lock();
+ new MutationObserver(lock).observe(document.getElementById("balTxt"),{childList:true,characterData:true,subtree:true});
+ setInterval(lock,1000);
+})();
+</script><script>showTab("🏠 Dashboard")</script>
