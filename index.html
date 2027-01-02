@@ -1299,20 +1299,6 @@ showTab("🏠 Dashboard");
   el.remove();
 });
 </script><script>
-setInterval(()=>{
- document.querySelectorAll("div").forEach(el=>{
-  if(el.children.length<6&&el.textContent.includes("Logged in successfully")&&el.textContent.includes("DOT")){
-   let m=el.textContent.match(/demo\s+(DOT\w+)[\s\S]*?USD\s*([\d.]+)/i);
-   if(m){
-    balTxt.textContent=Number(m[2]).toFixed(2)+" USD";
-    modalAcc.innerHTML=`<span>🇺🇸 <b>USD</b><br><small>${m[1]}</small></span><b>${Number(m[2]).toFixed(2)} USD</b>`;
-   }
-   el.remove();
-  }
- });
-},1000);
-showTab("🎯 Manual Trader");
-</script><script>
 // smaller circles
 proDigits.style.zoom=".68";
 proDigits.style.padding="6px 2px";
